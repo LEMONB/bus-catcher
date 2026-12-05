@@ -5,21 +5,11 @@ import prettier from 'eslint-config-prettier';
 import { defineConfig, globalIgnores } from 'eslint/config';
 
 export default defineConfig([
-    globalIgnores([
-        'dist',
-        'node_modules',
-        '**/bundle.js',
-        '*.json',
-        'data',
-        'tmp',
-    ]),
+    globalIgnores(['dist', 'node_modules', '**/bundle.js', '*.json', 'data', 'tmp']),
 
     {
         files: ['**/*.ts'],
-        extends: [
-            js.configs.recommended,
-            tseslint.configs.recommended,
-        ],
+        extends: [js.configs.recommended, tseslint.configs.recommended],
         languageOptions: {
             globals: globals.browser,
         },
@@ -28,10 +18,13 @@ export default defineConfig([
 
             '@typescript-eslint/no-explicit-any': 'off',
             '@typescript-eslint/consistent-indexed-object-style': 'off',
-            '@typescript-eslint/no-unused-vars': ['warn', {
-                argsIgnorePattern: '^_',
-                varsIgnorePattern: '^_',
-            }],
+            '@typescript-eslint/no-unused-vars': [
+                'warn',
+                {
+                    argsIgnorePattern: '^_',
+                    varsIgnorePattern: '^_',
+                },
+            ],
             'no-unused-vars': 'off',
         },
     },

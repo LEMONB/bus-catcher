@@ -1,0 +1,5 @@
+data/catalogue.json
+internal/app/testdata
+package-lock.json
+dist
+node_modules

@@ -1,30 +1,32 @@
 services:
-  backend:
-    image: quietjbs/sha256:buscatcher-backend-latest
-    container_name: buscatcher-api
+  app:
+    image: ${BUSCATCHER_IMAGE:?Set the tested buscatcher SHA image loaded over SSH}
+    container_name: buscatcher-app
     restart: unless-stopped
+    mem_limit: 128m
+    cpus: 0.5
+    pids_limit: 64
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
     environment:
-      - PORT=3001
-      - DATA_DIR=/app/data
-      - ADMIN_TOKEN=${ADMIN_TOKEN:-buscatcher-admin}
-      - BUSMAPS_API_KEY=${BUSMAPS_API_KEY}
+      PORT: 8080
+      PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:-https://buscatcher.bykoffs.ru}
+      VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:?Configure the BusCatcher public key}
+      VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:?Configure the BusCatcher private key}
+      VAPID_CONTACT: ${VAPID_CONTACT:?Set mailto contact for push services}
     volumes:
-      - gtfs-data:/app/data
+      - app-data:/state
     networks:
-      - buscatcher-network
-
-  frontend:
-    image: quietjbs/sha256:buscatcher-frontend-latest
-    container_name: buscatcher-nginx
-    restart: unless-stopped
-    depends_on:
-      - backend
-    networks:
-      - buscatcher-network
-
+      buscatcher-network:
+        aliases: [buscatcher-nginx]
+    logging:
+      driver: json-file
+      options:
+        max-size: 5m
+        max-file: '2'
 networks:
   buscatcher-network:
     name: buscatcher-network
-
 volumes:
-  gtfs-data:
+  app-data:

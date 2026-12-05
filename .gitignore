@@ -1,6 +1,5 @@
 # Dependencies
 node_modules/
-package-lock.json
 
 # Build output
 build/
@@ -49,3 +48,11 @@ data/gtfs/*
 
 # Misc
 nul
+
+var/
+/buscatcher
+
+playwright-report/
+test-results/
+
+__pycache__/

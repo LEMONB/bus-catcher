@@ -1,0 +1,568 @@
+{
+  "directions": [
+    {
+      "routePaths": [
+        {
+          "id": "608997fa-429c-485f-8326-a08f9581651a",
+          "encodedPolyline": "}k_qiBivopfAp@yBHYFYF]D[B]B_@@]?_@?]A_@C]E]E]Ea@G[KWUi@Yg@yCuDOS]_@_@Wa@Oc@Cc@Ba@N_@V_@^e@h@q@rAwGdSuRnl@Sn@e@t@]`@y@l@u@`@}@V{@NcAH{@Aq@KgAYiAu@{D}D}\\gb@gnCqkDACQ]ACaCeCGEEEECGCECGAECG?EAG?G?E@G?EBG@GBEBEDGBEDEFEFEDCHEFEHCH_C~GsE~QkBrHqNxg@wXpbAqFfRePnl@_ZlfAwT|x@c@zAADABABCBADA@CBABC@ABC@C@A@C@C?A@C?C?A?C?C?CAAAC?CAACCAAACC?AiAyAq^{i@aa@ul@e^yh@k^oi@o]gh@c]_h@}KsPqLqQm@y@we@sq@ma@km@}\\kg@}[af@ab@on@w_@ok@}I{MgD}EGIGGGGGEGEGEGCGCICGAI?EA}@C_@Aa@Ga@Ia@K_@O_@S_@U]Y][]][a@[c@MQQa@kAkCu{@s{A_m@ucAi|@y}Ac{@{wAACAC?AAEiUkZsyA_nBcjAa|Aic@{k@wM_QeK}Mi^{b@qKkNmAcA_A_@aAQuBWmAKeOHwMHanBdAs}AvAkz@Zml@c@uTe@c@COAYIUIWOYOa@c@wEkHgAgBkJiQ_LySm@sAQm@Qo@Ms@WiBGw@Ey@C_BQwkBEe`AEeiB@iU?iFBu~AAinBG{Ni@od@u@yo@m@oq@[e\\FyILkHZmIJmEBmB?mBAmBEmBGmBKkBOkBEe@AKAKCMCKCKCICKEMEKEKEKGIEIGIGGGGGGIEGEICGCICGAIAI?G?I@I@G@EBwUjGkAVmANmAHo@BsXbCsZ|Bkh@vDK?K?I?KAKCICKEIEKGIGIGIIIKGKIKGMGMGOGOEOEQEQCQEQCSCQAS?EAKAK?K?K?K?K?M@K@K@K@I@KBK@IBK@G~J_f@Le@Le@Le@Na@Pa@P_@R]R]RYTWTWTSFEhDcCdD_AlK_Brb@uChUsA@?FAH?H@H@HBHBHBHDFDHFFFHFFHFJFJHLFNFNFNFNDPDPDRDRBRBR@RBR@T?T@R?T?TARATARATCRCRERCPERGTGTGRIRIRIPINKNKNKLOL[X[V]R]P]N]J_@F[Do^n@aa@fAm_@vBgq@vDkyBfHiERgAQ]K]M]Q[U[[Y]Ya@Uc@Ug@Sk@Om@Oo@Mq@Is@Iu@Eu@Cu@Aw@?a@By@Fy@De@Dc@He@Ha@Ja@J_@N]NYNYPWRSROdAg@hBa@fDo@|KqBrUqExSiEtYqFrBg@bAa@tAm@zGuD|C_BdE}BrHeExJyEvAo@dDaBpFeDlMyIhCwA`@Wb@[^]`@a@^e@\\g@\\i@Zm@\\u@v@iBt@oBp@sBVaA^uBz@_Gj@}Dl@{Dr@wDx@sDd@eBfUm~@vZolAdR{t@nUa|@dKe`@L]J]L]LYNYNWPWBE@C`CiHjXshAvIoTj@cBf@iBd@mBpIs]tAqGXsAVwARwAP{AL{A?AJ}ANkCJkCFmCBwCGkc@@kPAeBCcBEcBE}@G}@G}@]aFWaFCiAK{CqAc\\iDgp@}AuWeDua@cBoXeBa]sD}s@uKwtBgEmy@w@mMUmEOoEIoECoE@wDLeZ|@ib@?If@qOZ}OToLn@_d@L}`@?_@Pao@DmPNum@Pqi@ByWBuHTubAj@auBh@etBByKH_[H}[Xsz@Vu~@Fq]Ngj@VotBVar@jAqyEHo[Fgd@@sIBe[@eIJiZDyKXeFBUBUBUBUDSDSDSFSFQFQFOHOHOHMHKHKJKJIJGJGJGJCLEJA@AzC[tn@Lx`@^vaAdAjiAdAteCbCh^N`V`@rv@x@x\\ZxZXjUEl_Az@dTXpEFfST|X\\nd@j@hQRtABztAtAxZZrHHd_B~AbGF`PN|jBjBpJBdAT`@T^\\\\d@Xn@Rr@Nx@J|@BjC?nCAlBGh\\[`t@a@hSg@rREfCAhC?hCDfCBj@DzALfCJbBzFbp@`Dx[vBbUzAbPr@jIf@nI^rIRtIBpBy@to@c@`]k@bd@q@do@e@na@Q|MIfKSpQa@l_@y@jm@w@ls@oAhSu@nNg@tNWvNEjEu@pr@sChbCKxB?D?DAD?DADABADADABADABABABABCBABC@ABC@A@C@C@A@C?C@A?C?A?gk@dBw_@h@E?C@E@E@E@CBE@EBCDEBCDCDEDCDCFCFADCHCFAFAHAFAHAHAFAH?H?HAH?DF`P?N@N?N@N@LBN@NBLBLBLDLDJBLDJFHDJDHFHFFFFFFFDFDFBHBFBH@F@H@F?HAF?HCFAFCHEFEFEFGFGFGDIFIDIBEdHuPLYNYNUNUNSPSPOPORKRKPIRGRERCTADAtf@{A|GO`G?Z?tDFfBBnEPjEUvFKvFH`DL`D\\~Cj@~SlE`P~CnXvErW|DxCj@dCn@zCh@rDv@rI|AzBd@nLtBnGd@rI`@lCBjD?@?hFa@@???fDq@lC{@lDyAfDgB?A|BcBlCsBrD_D@?zBiCfBkBdIoKfEmGhGcL`JgRxJuSrEwJtJcTbT}d@nCaGzH_StEsNrNkl@jAoFnCeNz@}EtBoMfB_NXoCFc@l@wF`A_LNsBr@gKl@yMn@mUb@cTDoMAsNYwQw@{V{@uT{@gV}@gVo@cP[{Fi@aH_AcKyCkWkA}JmA_JgCgS}F{`@cAaIi@sEmBiPcHih@sB{OyCgUuIyo@qNseA_@sCOiA{@}FWkA]eAa@{@i@o@k@e@o@YaASg@AgJF_@?kRq@cgAkGe@CeBIo@IWKWMUOUSSWSYQ[O]Oa@Mc@Kc@Kg@Gg@Gi@Ei@Ai@Ak@@uABi@Di@Fi@Hg@He@Lc@Lc@N_@P]P[RWTUTSTOVKTIhD]bIAnQ`@zKTrTd@bKTpOZbZhAzYhAjFRvBx@hC`AdCrA~CpB`B~@bDrAr@PrBh@tHpAh~@rMnCh@zAVdBd@dBp@`B~@|AlAnAlAh@l@JNx@bAz@x@|@p@`Ah@xAr@r`@vHbZ`F`VhEt@LpAn@FBDBDDDDDDDFDFDFBFBFDH?@JXHXFXFZFZF\\B\\D\\B\\B^@\\?^@^A^?\\C^?N}@vNSfBMbAIdAIdAEdAEfAAfA?fA?fABdADfADt@F`AH`AJ`AL~@N|@Pz@Rz@Tx@Tt@Vt@Xp@Zn@\\l@\\j@\\f@`@b@^`@b@\\`@Zb@VVLhCr@d@Lf@Hf@Df@@f@Af@Ed@GPEn@On@Ul@Wl@]j@a@j@e@j@i@h@m@f@q@^m@b@sA^iAZkAVoAVoAN}@`AyGl@mEHm@Ho@Do@Do@Bq@@o@@q@?q@Aq@Aq@Eo@Eo@Eo@Io@Im@Kk@Kk@Mk@Oi@Og@Qe@GOoD}HOYSa@U_@W]W[WYYWEEKIKKKMIMKMIQIOGQGQGSGSGUEUCUEUCUCWAWAWAMM}CA]A_@?]?_@@]@_@@]B]D]B[F]D[F[DO`Kqb@FSDUDWBUBWBW@W@Y@Q?E?W?Y?WAWAWAKGkACiACkA?mA@kA@kADkADw@JkAPwDLyCLkFRsF\\oFh@kFp@cFh@qCPeAjYyvAzGm\\h@oCh@gCNs@BIBI|BmKt@oD`Loh@xKwg@`Nan@pC{LdWykAh^uaB~M}n@vBaKXsA~EgU~Ksg@jYwrArKag@zw@}pDf@oBZsA|@iDdC{J`DsMrDcPrYypAx_@{dB`@gAN]N]PYPWRUTQTMTMTGVETCV@TBVDTHTLJFpBjBnLfLfLpLzJbKdAfAffAhfAhZ`Zff@pf@vDnD~c@bd@",
+          "endStopName": "Отрадная улица",
+          "stops": [
+            {
+              "id": "35176436-b584-466b-b71c-658cd736ed09",
+              "num": 1,
+              "name": "МЦД Грачёвская",
+              "lat": 55.869568,
+              "lon": 37.5116
+            },
+            {
+              "id": "2def44ba-724f-49dd-a36b-c3cb9abbc5fb",
+              "num": 2,
+              "name": "Ангарская улица, 6",
+              "lat": 55.871845,
+              "lon": 37.512268
+            },
+            {
+              "id": "624ce3e6-60ad-47c5-9a89-19b85054bbbb",
+              "num": 3,
+              "name": "Весенняя ул., 20",
+              "lat": 55.875217,
+              "lon": 37.51043
+            },
+            {
+              "id": "00fe536d-16c3-47c0-a534-c097cdbc172e",
+              "num": 4,
+              "name": "Школа",
+              "lat": 55.880146,
+              "lon": 37.51457
+            },
+            {
+              "id": "f421fe8f-4809-44ce-acce-6d10a6e6e90a",
+              "num": 5,
+              "name": "Базовская улица",
+              "lat": 55.88347,
+              "lon": 37.519028
+            },
+            {
+              "id": "5f6abdfb-7357-415d-afd1-ff39e4bc5efa",
+              "num": 6,
+              "name": "Учебный центр",
+              "lat": 55.88567,
+              "lon": 37.52245
+            },
+            {
+              "id": "d4501538-7584-488f-bfd7-4e08b60c3c8c",
+              "num": 7,
+              "name": "Управа Дмитровского района",
+              "lat": 55.887352,
+              "lon": 37.524746
+            },
+            {
+              "id": "d136bdb8-03bc-47a7-88da-7b1092019709",
+              "num": 8,
+              "name": "Больница имени Вересаева",
+              "lat": 55.89099,
+              "lon": 37.52922
+            },
+            {
+              "id": "f0347c6e-6f46-40cf-b01d-531cbc0fb54f",
+              "num": 9,
+              "name": "Клязьминская ул.",
+              "lat": 55.89566,
+              "lon": 37.529762
+            },
+            {
+              "id": "be8684b8-3a03-4d7e-9064-b71ec4d8b3a6",
+              "num": 10,
+              "name": "Вагоноремонтная улица",
+              "lat": 55.898167,
+              "lon": 37.533745
+            },
+            {
+              "id": "72d6966a-bb0b-4fd4-9225-d29e49c83d9e",
+              "num": 11,
+              "name": "Метро \"Лианозово\"",
+              "lat": 55.898262,
+              "lon": 37.541576
+            },
+            {
+              "id": "2c62921b-a4ed-4041-9d7f-db21fa769f6b",
+              "num": 12,
+              "name": "МЦД Марк",
+              "lat": 55.90312,
+              "lon": 37.54383
+            },
+            {
+              "id": "b5e33ce3-d6b0-49ce-8f75-1e23919fc982",
+              "num": 13,
+              "name": "Метро \"Лианозово\"",
+              "lat": 55.899216,
+              "lon": 37.54888
+            },
+            {
+              "id": "9d7f733a-d532-4fca-a922-4c978b79681c",
+              "num": 14,
+              "name": "МЦД Лианозово",
+              "lat": 55.897747,
+              "lon": 37.552914
+            },
+            {
+              "id": "670baf88-063a-44ec-b1ca-dd1f31ca5a63",
+              "num": 15,
+              "name": "Угличская улица",
+              "lat": 55.89829,
+              "lon": 37.56781
+            },
+            {
+              "id": "3c002a67-4aaa-4aa9-bbd2-877df0e8adcb",
+              "num": 16,
+              "name": "Лианозовский ПКиО",
+              "lat": 55.898216,
+              "lon": 37.5744
+            },
+            {
+              "id": "fed22192-7549-45f5-ae25-0f60c9adc8d3",
+              "num": 17,
+              "name": "Новгородская улица",
+              "lat": 55.898148,
+              "lon": 37.58056
+            },
+            {
+              "id": "b06611a4-2622-4535-b484-74409d28426c",
+              "num": 18,
+              "name": "Метро \"Алтуфьево\"",
+              "lat": 55.898106,
+              "lon": 37.58558
+            },
+            {
+              "id": "57a7e6c4-ce9e-4818-912d-b514a2fa0360",
+              "num": 19,
+              "name": "Метро \"Алтуфьево\"",
+              "lat": 55.89737,
+              "lon": 37.5867
+            },
+            {
+              "id": "00db82ad-9e85-4fba-81c6-ba9606244f59",
+              "num": 20,
+              "name": "Управа района Лианозово",
+              "lat": 55.89358,
+              "lon": 37.58657
+            },
+            {
+              "id": "e54dfa7b-7e24-45fd-883c-9c792dec7fc5",
+              "num": 21,
+              "name": "Илимская ул.",
+              "lat": 55.891003,
+              "lon": 37.58649
+            },
+            {
+              "id": "63163971-42d1-4495-8c62-07da9e66d6cb",
+              "num": 22,
+              "name": "Костромская ул.",
+              "lat": 55.889046,
+              "lon": 37.586456
+            },
+            {
+              "id": "9a92df32-7403-4ce6-9060-c5bf2cdbee60",
+              "num": 23,
+              "name": "Стандартная ул.",
+              "lat": 55.88341,
+              "lon": 37.58627
+            },
+            {
+              "id": "80bc24c2-1a5f-4b48-81fa-3a4214f2b015",
+              "num": 24,
+              "name": "Районный центр \"Марс\"",
+              "lat": 55.880558,
+              "lon": 37.58615
+            },
+            {
+              "id": "211284f4-6b52-4c65-acf6-e9111aebd28c",
+              "num": 25,
+              "name": "Поликлиника",
+              "lat": 55.879856,
+              "lon": 37.581543
+            },
+            {
+              "id": "06bc41b3-b796-4fdc-8a6a-4d76da9283be",
+              "num": 26,
+              "name": "Улица Бегичева",
+              "lat": 55.879875,
+              "lon": 37.577564
+            },
+            {
+              "id": "afe72e06-acb6-4cc9-a46b-8c26c67a336c",
+              "num": 27,
+              "name": "МЦД Бескудниково",
+              "lat": 55.881256,
+              "lon": 37.570698
+            },
+            {
+              "id": "3f38cb22-bfc4-42b1-b86d-d99b47cb5743",
+              "num": 28,
+              "name": "Инженерная улица",
+              "lat": 55.879326,
+              "lon": 37.57047
+            },
+            {
+              "id": "6d28d9bd-304f-4274-b192-c8a59be512be",
+              "num": 29,
+              "name": "Путевой проезд, 40",
+              "lat": 55.877758,
+              "lon": 37.56998
+            },
+            {
+              "id": "ec3f4fdf-9cd9-406e-8441-c054f644e781",
+              "num": 30,
+              "name": "Путевой проезд, 28",
+              "lat": 55.874912,
+              "lon": 37.571644
+            },
+            {
+              "id": "b9f7cbd0-5056-4ff6-b8fa-9a7250bbe526",
+              "num": 31,
+              "name": "Школа № 305",
+              "lat": 55.87384,
+              "lon": 37.580627
+            },
+            {
+              "id": "70f234e5-4655-42e9-8123-c330dcafbc69",
+              "num": 32,
+              "name": "Путевой проезд",
+              "lat": 55.87469,
+              "lon": 37.584568
+            },
+            {
+              "id": "2258ed2c-3087-423c-b5c9-6c35065953d6",
+              "num": 33,
+              "name": "Высоковольтный пр.",
+              "lat": 55.875698,
+              "lon": 37.58598
+            },
+            {
+              "id": "8adfb129-bdb0-4653-bc5f-ac06e3ca194b",
+              "num": 34,
+              "name": "Алтуфьевское шоссе, 38",
+              "lat": 55.87081,
+              "lon": 37.584644
+            },
+            {
+              "id": "3c05c752-616d-4dff-8e0b-c1e299f0e099",
+              "num": 35,
+              "name": "Улица Декабристов",
+              "lat": 55.868572,
+              "lon": 37.590626
+            },
+            {
+              "id": "c46b4edc-e8b2-4f56-9955-99fa6aa5a984",
+              "num": 36,
+              "name": "Улица Бестужевых",
+              "lat": 55.86628,
+              "lon": 37.59783
+            },
+            {
+              "id": "2f42fa22-b338-445d-8b50-0fb07d9e347d",
+              "num": 37,
+              "name": "Метро \"Отрадное\"",
+              "lat": 55.8643,
+              "lon": 37.604
+            },
+            {
+              "id": "1b4c13ea-4745-4c94-8c49-ad6b04a30b56",
+              "num": 38,
+              "name": "Метро \"Отрадное\"",
+              "lat": 55.86275,
+              "lon": 37.604076
+            },
+            {
+              "id": "d129a61e-e3ed-42ca-bddb-3b6312ac2f62",
+              "num": 39,
+              "name": "Отрадная улица",
+              "lat": 55.860622,
+              "lon": 37.601833
+            }
+          ]
+        },
+        {
+          "id": "f8e8f2f5-82e8-4e67-9d77-7c0f85f889b2",
+          "encodedPolyline": "a`mpiB}k`vfAmj@kk@oXcXgaAoaAme@sd@cK{JkBmB{\\i]IEe@Qe@Me@Ge@Ae@Bg@Fe@Lc@Rc@Vc@Z_@`@_@f@_@h@[n@Yp@Wt@_BnFma@tjBk[bwA{AdH{Hj^yRt}@a[xvAa[rwAgUreAyJzd@}EzS}AhHkCxLqQfz@}[p{Aid@xtBsSl`AsFzVmIt]gF`Uk@pCo@~CqFpW_Qvy@eAjFMn@{BzKeBrIm@`DQz@]~Ay@bDe@xAk@bBM\\q@|AIVMXOXQVQRQPSNSJSHSDUBU@wAA_@?gOa@qFc@uHcA_B_@i]mJkb@qMyBGqBFoBXmBf@kBv@ULmBt@oBf@qBVqBDeD?s@?ip@CaKG}ID}Jx@{@Ly@TWJqAp@cB`AaAd@eA\\eAReCFuGk@iBOcbAuDmAEyHKw~@mAyBw@UMSSSSQWOYO[O]K_@Ka@Ic@Ic@Ee@Eg@Ce@?g@?g@?g@Bg@De@De@Fe@Hc@Ja@L_@L]N]PYPUPURQTORKTITEd@Cx@@jTXn]f@n^`@`BRhCX~A`@`An@|@`At@pAn@~Al@zBZ`DB|@dAzg@LxCR~L`@hI^`GbAdJNjARbBn@rEfClRlJ`r@rIvo@xCfUrBzObHhh@jBbPj@vEdAfIzFz`@fCbSlA|IjAzJvCbW|@|Jh@vGZpFl@~O|@dVz@fV|@rTt@tVXhQ?hNCdMc@xSs@nUm@dMs@dLGhA_AvKi@vECVa@pDeBtMsBfMy@xEmC|MiAhFoN|k@{EtOyLfYcTzd@uJ`TqEvJyJtS}IbReHjMA@aDtEw@jA{@jAiElFeBhBwBbCA@mDxCuBjBwB|AwDlBgDtAeCx@_Dn@A?_F`@A?eDAkCCoI_@cHw@oKqBybAeQqNcDqO_CuTaD{E}@_Ek@aEYaEGqDFkERI@A?yOYaCHgk@dBw_@h@E?C@E@E@E@CBE@EBCDEBCDCDEDCDCFCFADCHCFAFAHAFAHAHAFAH?H?HAH?DF`P?N@N?N@N@LBN@NBLBLBLDLDJBLDJFHDJDHFHFFFFFFFDFDFBHBFBH@F@H@F?HAF?HCFAFCHEFEFEFGFGFGDIFIDIBEdHuPLYNYNUNUNSPSPOPORKRKPIRGRERCTADAtf@{A|GO`G?Z?tDFp@QDADABCDCDCBCDEBEDEBEBGBEBGBG@GBI@GBI@I@G@I?I@I?GPeJd@oX~AcgAhBqoAr@mc@D_D?}CE_DG}CMqCy@eROkEIkECmE@mEDaDd@a`@d@}]BwBvHmlGPwMDiHAiHKiHSiH[eHUiDIoA_AaMkAyLyAsLk@_E}ByQ{B{Qm@}Fg@aG_@cGWgGGkB]id@Liz@F{[NsPHcI?Y?YAWAYAYCWCYCWEWEUEWGUGSIUGQISKQIOKOKMKMKKMKKIMGMGMEIAqBm@wwBaCmPSeII_gE}DckAmAuW]cr@w@gz@uAuXDaZ]spA}@ozCkBqvBiByUk@oG?mlBeCeFw@GAEAECEAEEGCCEEEEEEECGEGCGCIEGCIAICIAKCIAKAIAKAK?K?KAEIeGMaHAQASASAQCSCQEQCQEOEOEOGOGMGMGMGKIKGIIIIGIGKEIEIEKCGAgDa@uD?I?I?IBI@IBIDGDIDIFGFGHIHGHGJEJGLELELELENCNCNCNCNAPCPAR_@jJMbTAfCClCSz[e@r^?@Wt_@Mxp@?jC@hJGzl@i@rvBc@tzAGba@UdmA_@bxAGj^Kdh@EjOc@b{AEhc@Mzt@ElZc@nvBi@p_CM~TIng@Gpl@Oli@Kn`AFvIDvDJvDPtDFjA\\zIp@rLzBda@rIxcBbJvcBlHhvAzCbn@J`Fl@vV^|NbAzXp@dMdBd]`Br\\^zIR|IJ~I?~IErIMpIWnIc@lIUvDq@zI?B}@|IeAtIG\\iAnH{@|E?BsIr`@gSry@uNhm@}Oto@ePhp@wUn`AkEjQcCzJ_f@xpBoD|NsA|F}B`KmDfPqFrS}Kd_@c\\hjAkA~EcJv\\uDjK}BxFoGzMsBzAkBdA_EvBwBh@a@FgC^aJ~@yCTsAFsGB}BK_FWqB[mFgA}HmCsKuF[[c@g@a@k@]o@OYM[M]I_@I_@Ia@Ec@Ec@Cc@Ae@Ae@@e@@c@Bi@Di@Fg@Hg@Hc@Lc@Lc@Vq@NWV[XWZQ\\O\\Kv@G~NY|iAuEvPi@hq@sDfe@uCtm@iCtc@qAdKEzLE|Fb@L@JBJBLDJFJFJFJJHHJLHJHNHLFNFLJVHXHXHZFZFZF\\D\\BRBZB\\@Z@\\@\\?\\?ZA\\A\\CV[rHsAtZI~GdBtiBl@lb@j@j`@DfMNlvAT|z@D`y@@p\\`@viBRj_ABlrBB|ABt@Fr@Hp@Jp@Ll@Nl@Pj@Rf@|EdJhTf`@fC`EdArAv@n@~@f@~@Z`ATfBLpTb@lk@d@vt@c@zlAkAdiBcA~WJfMDdG?`BBrDXxEv@h@Ph@Vh@\\f@b@b@h@~g@vo@jKdNtAhBv~B~{CptAxiBvThZtc@|v@vQz[ruAdbCrn@zfApA`Cl`@|r@dDfGXb@Z`@Z\\\\V^T^N`@J^Hf@DhDBd@MHCJAJAJ?H?J@J@JBHBJDHFJFHFHHHHHLhBjClKrO~^zj@de@ps@zc@nq@jg@tv@hd@dr@tHbLrTd\\jF~Hne@xr@~f@vt@nf@rs@db@nn@je@dr@fAnADFFDDDFBDDFBF@F@D@F?F@FAF?DAFCFAFCDEFCDEDGFEDGDGDIBIDIDKpAoD~Ig\\hM_e@pOak@nO_i@|Q}o@pN}f@rLwa@hSas@h@aBBG@GBEBGDEBEBEDCBCDCBCDCBADADAD?BAD?D@D?B@D@D@BBD@DBBDDBXd@BB~jAxwApaAnlA`c@ni@fA|@t@d@|Az@TJ`ARlAJbA@jAInAUz@c@|@s@l@q@h@QB?BAB?B?B?B?B?B@B?@@DB^P`@Lb@J`@F`@Db@@b@A`@C`@Gb@I`@M`@Q^S^W^Y^]\\_@Zc@Zc@Zg@Xk@Re@xFuM",
+          "endStopName": "МЦД Грачёвская",
+          "stops": [
+            {
+              "id": "440b316c-768e-46b1-8b6e-f6bc30429013",
+              "num": 1,
+              "name": "Отрадная улица",
+              "lat": 55.860355,
+              "lon": 37.602276
+            },
+            {
+              "id": "19431dd5-796f-4984-ac00-0507166333d0",
+              "num": 2,
+              "name": "Метро \"Отрадное\"",
+              "lat": 55.86208,
+              "lon": 37.60396
+            },
+            {
+              "id": "5528bf1f-5523-44b1-9bf7-b34949eb785f",
+              "num": 3,
+              "name": "Метро \"Отрадное\"",
+              "lat": 55.864582,
+              "lon": 37.603764
+            },
+            {
+              "id": "ce668c46-8a16-4819-a378-64b67ae031d7",
+              "num": 4,
+              "name": "Северный бульв., 1",
+              "lat": 55.865746,
+              "lon": 37.60026
+            },
+            {
+              "id": "e9debbea-f3c5-406b-8616-3ec509bcd8f3",
+              "num": 5,
+              "name": "Улица Бестужевых",
+              "lat": 55.86763,
+              "lon": 37.594227
+            },
+            {
+              "id": "c3ad00fe-096f-428e-9447-b05c7f6af394",
+              "num": 6,
+              "name": "Улица Декабристов",
+              "lat": 55.868996,
+              "lon": 37.589867
+            },
+            {
+              "id": "74828338-ba32-4582-818b-f5ad9cbca5d5",
+              "num": 7,
+              "name": "Алтуфьевское шоссе, 38",
+              "lat": 55.870777,
+              "lon": 37.586258
+            },
+            {
+              "id": "88e46459-b404-4995-a145-53794aa99dbd",
+              "num": 8,
+              "name": "Высоковольтный пр.",
+              "lat": 55.87565,
+              "lon": 37.58654
+            },
+            {
+              "id": "8aaa6e1b-fa0a-44dd-bab9-b6b27fb241cf",
+              "num": 9,
+              "name": "Путевой проезд",
+              "lat": 55.87477,
+              "lon": 37.584225
+            },
+            {
+              "id": "f20c2672-5190-4fac-ab29-92bd374433a6",
+              "num": 10,
+              "name": "Школа № 305",
+              "lat": 55.87376,
+              "lon": 37.579605
+            },
+            {
+              "id": "1b907756-0168-442f-b25e-b8ed4f14e1d0",
+              "num": 11,
+              "name": "Путевой пр., 28",
+              "lat": 55.875233,
+              "lon": 37.5716
+            },
+            {
+              "id": "a611b3c9-c47e-47b5-8155-0790c0d1dd1a",
+              "num": 12,
+              "name": "Путевой пр., 40",
+              "lat": 55.877937,
+              "lon": 37.57036
+            },
+            {
+              "id": "cf2b2232-5e1d-4ab4-a8c3-c20693d84c62",
+              "num": 13,
+              "name": "МЦД Бескудниково",
+              "lat": 55.88122,
+              "lon": 37.570183
+            },
+            {
+              "id": "5a7b9265-87ef-4cba-a2d8-dac469828e34",
+              "num": 14,
+              "name": "Инженерная улица",
+              "lat": 55.879852,
+              "lon": 37.571705
+            },
+            {
+              "id": "c31f3484-50b5-470e-9323-922880b91088",
+              "num": 15,
+              "name": "Улица Бегичева",
+              "lat": 55.879707,
+              "lon": 37.577633
+            },
+            {
+              "id": "8c298f08-e5ee-4f52-832a-2349748e56b9",
+              "num": 16,
+              "name": "Поликлиника",
+              "lat": 55.87961,
+              "lon": 37.581
+            },
+            {
+              "id": "600aa07a-59d1-4abc-8501-df135d138d3c",
+              "num": 17,
+              "name": "Районный центр \"Марс\"",
+              "lat": 55.880314,
+              "lon": 37.58671
+            },
+            {
+              "id": "1d129254-84d9-4fec-a4ff-1db271148a40",
+              "num": 18,
+              "name": "Стандартная ул.",
+              "lat": 55.88376,
+              "lon": 37.58684
+            },
+            {
+              "id": "81423893-74ec-4410-a4c5-2d8219f72dc0",
+              "num": 19,
+              "name": "Костромская улица",
+              "lat": 55.88798,
+              "lon": 37.586952
+            },
+            {
+              "id": "57a042ac-5640-462d-bfc8-009ccfba0b69",
+              "num": 20,
+              "name": "Илимская улица",
+              "lat": 55.890694,
+              "lon": 37.587055
+            },
+            {
+              "id": "dcbef121-53dc-4ee9-b84c-629c4cdfc595",
+              "num": 21,
+              "name": "Управа района Лианозово",
+              "lat": 55.893944,
+              "lon": 37.587143
+            },
+            {
+              "id": "36a0e28b-8015-42dc-87b7-f3a3caabebcc",
+              "num": 22,
+              "name": "Метро \"Алтуфьево\"",
+              "lat": 55.897457,
+              "lon": 37.58723
+            },
+            {
+              "id": "cbe3c644-cf78-41c4-b1d8-cd1aff211cd2",
+              "num": 23,
+              "name": "Метро \"Алтуфьево\"",
+              "lat": 55.89858,
+              "lon": 37.58544
+            },
+            {
+              "id": "9cb96bdf-44dd-4ddb-8846-52b6cb19a2cf",
+              "num": 24,
+              "name": "Новгородская улица",
+              "lat": 55.898632,
+              "lon": 37.57946
+            },
+            {
+              "id": "21fa399f-9ecf-458a-8bbc-1c10dec47a19",
+              "num": 25,
+              "name": "Лианозовский ПКиО",
+              "lat": 55.898678,
+              "lon": 37.574654
+            },
+            {
+              "id": "1a377591-8883-46ae-8dc2-7205b7178374",
+              "num": 26,
+              "name": "Угличская улица",
+              "lat": 55.89875,
+              "lon": 37.56684
+            },
+            {
+              "id": "850ef609-a222-477c-9162-52badabad13e",
+              "num": 27,
+              "name": "МЦД Лианозово",
+              "lat": 55.898975,
+              "lon": 37.550777
+            },
+            {
+              "id": "4a737e54-b355-4bde-b16d-304302056e0f",
+              "num": 28,
+              "name": "Метро \"Лианозово\"",
+              "lat": 55.89995,
+              "lon": 37.548023
+            },
+            {
+              "id": "305f2cd9-036a-4d96-bf7b-b1a60ca38cc3",
+              "num": 29,
+              "name": "Метро \"Лианозово\"",
+              "lat": 55.898426,
+              "lon": 37.5412
+            },
+            {
+              "id": "92f67c95-9457-477d-9a70-55b793db70f7",
+              "num": 30,
+              "name": "Вагоноремонтная улица",
+              "lat": 55.89832,
+              "lon": 37.533234
+            },
+            {
+              "id": "a5caeccd-6f53-4e4e-8c0e-cc0221dc1a3f",
+              "num": 31,
+              "name": "Клязьминская ул.",
+              "lat": 55.89521,
+              "lon": 37.529552
+            },
+            {
+              "id": "234de9b3-bbb0-42fd-9160-8bccb34421f4",
+              "num": 32,
+              "name": "Больница имени Вересаева",
+              "lat": 55.890347,
+              "lon": 37.528038
+            },
+            {
+              "id": "b3902a4f-32ed-48dd-b700-ece378a5db52",
+              "num": 33,
+              "name": "Управа Дмитровского района",
+              "lat": 55.888016,
+              "lon": 37.5251
+            },
+            {
+              "id": "6e335822-9e38-44cf-9136-757962f931f6",
+              "num": 34,
+              "name": "Учебный центр",
+              "lat": 55.88538,
+              "lon": 37.521427
+            },
+            {
+              "id": "98bcbc7d-c5a1-4c73-92f4-56b8d98c636f",
+              "num": 35,
+              "name": "Базовская улица",
+              "lat": 55.88361,
+              "lon": 37.51873
+            },
+            {
+              "id": "d89349b7-fb30-467e-9f1a-bf626bc5cd15",
+              "num": 36,
+              "name": "Школа",
+              "lat": 55.87866,
+              "lon": 37.512196
+            },
+            {
+              "id": "4cdf6bf2-9581-401f-9efe-b2674a5005ab",
+              "num": 37,
+              "name": "Весенняя улица, 20",
+              "lat": 55.87455,
+              "lon": 37.511745
+            },
+            {
+              "id": "6c611366-1d21-40e6-8ee2-d7134a685497",
+              "num": 38,
+              "name": "Ангарская ул., 6",
+              "lat": 55.87187,
+              "lon": 37.51196
+            },
+            {
+              "id": "b32d5c72-9c97-4df4-bb66-3f41b2d576bc",
+              "num": 39,
+              "name": "МЦД Грачёвская",
+              "lat": 55.869984,
+              "lon": 37.510788
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -5,6 +5,7 @@ import (
 	"context"
 	webpush "github.com/SherClockHolmes/webpush-go"
 	"log"
+	"net"
 	"net/http"
 	"os"
 	"os/signal"
@@ -41,7 +42,7 @@ func main() {
 	defer stop()
 	done := make(chan struct{})
 	go func() { defer close(done); a.Run(ctx) }()
-	srv := &http.Server{Addr: ":" + env("PORT", "3001"), Handler: a.Handler(env("DIST_DIR", "dist")), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 15 * time.Second, WriteTimeout: 40 * time.Second, IdleTimeout: 60 * time.Second, MaxHeaderBytes: 16 << 10}
+	srv := &http.Server{Addr: net.JoinHostPort(env("LISTEN_HOST", "127.0.0.1"), env("PORT", "3001")), Handler: a.Handler(env("DIST_DIR", "dist")), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 15 * time.Second, WriteTimeout: 40 * time.Second, IdleTimeout: 60 * time.Second, MaxHeaderBytes: 16 << 10}
 	go func() {
 		<-ctx.Done()
 		shutdown, cancel := context.WithTimeout(context.Background(), 10*time.Second)

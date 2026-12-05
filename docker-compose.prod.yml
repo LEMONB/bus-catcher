@@ -1,6 +1,6 @@
 services:
   app:
-    image: ${BUSCATCHER_IMAGE:?Set an immutable buscatcher image tag or digest}
+    image: ${BUSCATCHER_IMAGE:?Set the tested buscatcher SHA image loaded over SSH}
     container_name: buscatcher-app
     restart: unless-stopped
     mem_limit: 128m

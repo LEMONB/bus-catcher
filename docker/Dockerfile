@@ -38,7 +38,7 @@ COPY --from=web /app/dist ./dist
 COPY data/catalogue.json ./data/catalogue.json
 RUN mkdir /state && chown buscatcher:buscatcher /state
 USER buscatcher
-ENV PORT=8080 DATA_DIR=/state GOMEMLIMIT=80MiB GOMAXPROCS=1
+ENV LISTEN_HOST=0.0.0.0 PORT=8080 DATA_DIR=/state GOMEMLIMIT=80MiB GOMAXPROCS=1
 EXPOSE 8080
 HEALTHCHECK --interval=30s --timeout=3s --start-period=10s --retries=3 CMD wget -q -O /dev/null http://127.0.0.1:8080/health || exit 1
 CMD ["buscatcher"]

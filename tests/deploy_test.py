@@ -66,6 +66,30 @@ fi
         self.assertNotEqual(self.run_deploy().returncode, 0)
         self.assertFalse((self.path / 'docker.log').exists())
 
+@unittest.skipUnless(shutil.which('docker') or shutil.which('docker-compose'), 'Docker CLI is needed to render Compose; no daemon is required')
+class ComposePortsTest(unittest.TestCase):
+    def config(self, filename):
+        import json
+        env = dict(os.environ, BUSCATCHER_IMAGE=NEW, VAPID_PUBLIC_KEY='test',
+                   VAPID_PRIVATE_KEY='test', VAPID_CONTACT='mailto:test@example.com')
+        command = ['docker-compose'] if shutil.which('docker-compose') else ['docker', 'compose']
+        result = subprocess.run(command + ['--env-file', '/dev/null', '-f', filename,
+                                 'config', '--format', 'json'], cwd=ROOT, env=env, capture_output=True,
+                                text=True, timeout=15, check=True)
+        return json.loads(result.stdout)['services']['app']
+
+    def test_production_has_no_published_ports_or_host_network(self):
+        service = self.config('docker-compose.prod.yml')
+        self.assertFalse(service.get('ports'))
+        self.assertNotEqual(service.get('network_mode'), 'host')
+        self.assertFalse(service.get('privileged', False))
+
+    def test_development_only_publishes_to_loopback(self):
+        ports = self.config('docker-compose.yml')['ports']
+        self.assertEqual(len(ports), 1)
+        self.assertEqual(ports[0]['host_ip'], '127.0.0.1')
+        self.assertEqual(str(ports[0]['published']), '3001')
+
 
 if __name__ == '__main__':
     unittest.main()

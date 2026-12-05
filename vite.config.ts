@@ -1,35 +1,12 @@
-import { defineConfig } from "vite";
-
+import { defineConfig } from 'vite';
 export default defineConfig({
-  build: {
-    outDir: "dist",
-    emptyOutDir: true,
-    lib: {
-      entry: "js/index.ts",
-      name: "BusCatcher",
-      fileName: () => "bundle.js",
-      formats: ["iife"],
-    },
-    rollupOptions: {
-      external: ["leaflet"],
-      output: {
-        globals: {
-          leaflet: "L",
+    build: { outDir: 'dist', emptyOutDir: true },
+    resolve: { alias: { '@': '/js' } },
+    server: {
+        port: 3000,
+        proxy: {
+            '/api': 'http://localhost:3001',
+            '/health': 'http://localhost:3001',
         },
-      },
     },
-  },
-  resolve: {
-    alias: {
-      "@": "/js",
-    },
-  },
-  server: {
-    proxy: {
-      "/api": {
-        target: "http://localhost:3001",
-        changeOrigin: true,
-      },
-    },
-  },
 });

@@ -1,17 +1,8 @@
-import { defineConfig } from "vitest/config";
-
+import { defineConfig } from 'vitest/config';
 export default defineConfig({
-  test: {
-    globals: true,
-    environment: "node",
-    setupFiles: ["./tests/setup.ts"],
-    include: ["tests/**/*.test.ts"],
-    exclude: ["tests/server/**/*.test.ts"],
-    coverage: {
-      provider: "v8",
-      reporter: ["text"],
-      include: ["js/**/*.ts"],
-      exclude: ["js/app.ts", "js/index.ts", "js/map.ts"],
+    test: {
+        environment: 'node',
+        include: ['tests/**/*.test.ts'],
+        coverage: { provider: 'v8', include: ['js/observation.ts'] },
     },
-  },
 });

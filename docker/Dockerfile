@@ -2,21 +2,33 @@ FROM node:24-alpine AS web
 WORKDIR /app
 COPY package*.json ./
 RUN npm ci
-COPY index.html vite.config.ts tsconfig*.json ./
+COPY index.html vite.config.ts vitest.config.ts tsconfig*.json eslint.config.mjs prettier.config.json .prettierignore ./
 COPY js ./js
 COPY css ./css
 COPY public ./public
+COPY tests ./tests
 COPY scripts/version-sw.mjs ./scripts/version-sw.mjs
-RUN npm run build
+RUN npm run lint && npm run format:check && npm run typecheck && npm test && npm run build
+
+# Test-only edits do not invalidate the production Go binary layer.
+FROM alpine:3.23 AS go-sources
+WORKDIR /src
+COPY cmd ./cmd
+COPY internal ./internal
+RUN find . -name '*_test.go' -delete && rm -rf internal/app/testdata
 
 FROM golang:1.27.4-alpine AS build
 RUN apk add --no-cache gcc musl-dev
 WORKDIR /app
 COPY go.mod go.sum ./
 RUN go mod download
-COPY cmd ./cmd
-COPY internal ./internal
+COPY --from=go-sources /src/ ./
 RUN CGO_ENABLED=1 go build -trimpath -ldflags="-s -w" -o /buscatcher ./cmd/buscatcher
+
+FROM build AS checks
+COPY internal ./internal
+COPY data/catalogue.json ./data/catalogue.json
+RUN go vet ./cmd/... ./internal/... && go test -race ./cmd/... ./internal/...
 
 FROM alpine:3.23 AS app
 RUN apk add --no-cache ca-certificates sqlite && addgroup -g 10001 buscatcher && adduser -D -u 10001 -G buscatcher buscatcher

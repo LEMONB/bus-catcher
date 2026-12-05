@@ -1,66 +1,29 @@
-name: Validate and build
+name: Branch checks
 on:
   push:
     branches-ignore: [main]
-  pull_request:
-    branches: [main]
   workflow_dispatch:
-concurrency:
-  group: validate-${{ github.ref }}
-  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
-  checks:
+  pull-request:
+    if: github.ref_name != 'main'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-          cache: npm
-      - uses: actions/setup-go@v6
-        with:
-          go-version-file: go.mod
-      - run: npm ci
-      - run: npm run check
-      - run: go test -race ./cmd/... ./internal/...
-      - run: npm run build
-      - run: npx playwright install --with-deps chromium --only-shell
-      - run: npm run test:e2e
-  image:
-    if: github.event_name == 'push'
-    needs: checks
-    environment: Development
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v5
-      - uses: docker/setup-buildx-action@v3
-      - uses: docker/build-push-action@v6
-        with:
-          context: .
-          file: docker/Dockerfile
-          target: app
-          load: true
-          tags: buscatcher:sha-${{ github.sha }}
-          cache-from: type=gha,scope=buscatcher-go
-          cache-to: type=gha,scope=buscatcher-go,mode=max
-      - name: Smoke test the actual Linux image
+      - name: Open PR if absent
         env:
-          IMAGE: buscatcher:sha-${{ github.sha }}
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.ref_name }}
         run: |
-          docker run -d --name buscatcher-smoke --memory=128m --cpus=0.5 --read-only \
-            --tmpfs /state:rw,uid=10001,gid=10001,mode=700 \
-            -e PUBLIC_ORIGIN=http://localhost:8080 "$IMAGE"
-          trap 'docker logs buscatcher-smoke; docker rm -f buscatcher-smoke' EXIT
-          for attempt in $(seq 1 15); do
-            if docker exec buscatcher-smoke wget -q -O /dev/null http://127.0.0.1:8080/health; then break; fi
-            sleep 2
-          done
-          docker exec buscatcher-smoke wget -q -O /dev/null http://127.0.0.1:8080/health
-          docker exec buscatcher-smoke wget -q -O - http://127.0.0.1:8080/manifest.webmanifest | grep -q standalone
-          sleep 10
-          docker stats --no-stream --format 'Memory={{.MemUsage}} CPU={{.CPUPerc}}' buscatcher-smoke
-          memory=$(docker exec buscatcher-smoke cat /sys/fs/cgroup/memory.current)
-          test "$memory" -le 67108864
-          docker image inspect "$IMAGE" --format 'Image bytes={{.Size}}'
+          existing=$(gh pr list --repo "$GITHUB_REPOSITORY" --base main --head "$BRANCH" --json number --jq length)
+          if [ "$existing" = 0 ]; then
+            gh pr create --repo "$GITHUB_REPOSITORY" --base main --head "$BRANCH" --title "$BRANCH" --body 'Проверки запускаются автоматически при обновлении ветки.'
+          fi
+  verify:
+    concurrency:
+      group: branch-verify-${{ github.ref }}
+      cancel-in-progress: true
+    uses: ./.github/workflows/verify.yml

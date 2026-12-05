@@ -25,4 +25,4 @@ jobs:
         env:
           HOST: ${{ secrets.VPS_HOST }}
         run: |
-          ssh "root@$HOST" 'cd /root/buscatcher && test -s releases/previous-image && export BUSCATCHER_IMAGE=$(cat releases/previous-image) && docker compose -f docker-compose.prod.yml up -d app && sleep 5 && docker exec buscatcher-app wget -q -O /dev/null http://127.0.0.1:8080/health'
+          ssh "root@$HOST" 'cd /root/buscatcher && test -s releases/previous-image && export BUSCATCHER_IMAGE=$(cat releases/previous-image) && docker compose -f docker-compose.prod.yml up -d --no-build --pull never app && sleep 5 && docker exec buscatcher-app wget -q -O /dev/null http://127.0.0.1:8080/health'

@@ -1,44 +1,58 @@
 name: Production release
-on:
-  workflow_dispatch:
-    inputs:
-      image_sha:
-        description: Full commit SHA of a validated image already merged into main
-        required: true
+on: [workflow_dispatch]
 permissions:
   contents: read
 concurrency:
   group: buscatcher-production
   cancel-in-progress: false
 jobs:
-  deploy:
+  verify:
     if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/verify.yml
+    with:
+      release_sha: ${{ github.sha }}
+  deploy:
+    needs: verify
     environment: Production
     runs-on: ubuntu-latest
+    env:
+      REVISION: ${{ github.sha }}
     steps:
       - uses: actions/checkout@v5
         with:
-          fetch-depth: 0
-      - name: Validate release
+          ref: ${{ env.REVISION }}
+      - name: Check release revision
+        id: revision
         env:
-          IMAGE_SHA: ${{ inputs.image_sha }}
+          GH_TOKEN: ${{ github.token }}
         run: |
-          [[ "$IMAGE_SHA" =~ ^[0-9a-f]{40}$ ]]
-          git merge-base --is-ancestor "$IMAGE_SHA" origin/main
-      - uses: webfactory/ssh-agent@v0.9.0
+          latest=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
+          if [ "$latest" = "$REVISION" ]; then echo 'current=true' >> "$GITHUB_OUTPUT"; else echo 'A newer revision is on main. Skipping.'; fi
+      - uses: actions/download-artifact@v4
+        if: steps.revision.outputs.current == 'true'
         with:
-          ssh-private-key: ${{ secrets.PROD_SSH_PRIVATE_KEY }}
-      - name: Trust configured server key
+          name: buscatcher-${{ env.REVISION }}
+          path: ${{ runner.temp }}/release
+      - name: Deliver tested image over SSH
+        if: steps.revision.outputs.current == 'true'
         env:
-          KNOWN_HOSTS: ${{ secrets.PROD_SSH_KNOWN_HOSTS }}
+          DEPLOY_HOST: ${{ secrets.VPS_HOST }}
+          SSH_KEY: ${{ secrets.PROD_SSH_PRIVATE_KEY }}
+          HOST_KEYS: ${{ secrets.PROD_SSH_KNOWN_HOSTS }}
+          GH_TOKEN: ${{ github.token }}
         run: |
-          test -n "$KNOWN_HOSTS"
+          set -euo pipefail
+          latest=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
+          if [ "$latest" != "$REVISION" ]; then echo 'A newer revision is on main. Skipping.'; exit 0; fi
+          : "${DEPLOY_HOST:?}" "${SSH_KEY:?}" "${HOST_KEYS:?}"
+          [[ "$DEPLOY_HOST" =~ ^[a-zA-Z0-9][a-zA-Z0-9.-]*$ ]]
+          umask 077
           mkdir -p ~/.ssh
-          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
-      - name: Deploy exact image
-        env:
-          HOST: ${{ secrets.VPS_HOST }}
-          IMAGE_SHA: ${{ inputs.image_sha }}
-        run: |
-          scp docker-compose.prod.yml deploy.sh "root@$HOST:/root/buscatcher/"
-          ssh "root@$HOST" "cd /root/buscatcher && BUSCATCHER_IMAGE=quietjbs/sha256:buscatcher-sha-$IMAGE_SHA ./deploy.sh"
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key
+          printf '%s\n' "$HOST_KEYS" > ~/.ssh/known_hosts
+          opts=(-i ~/.ssh/deploy_key -o BatchMode=yes -o StrictHostKeyChecking=yes -o IdentitiesOnly=yes)
+          remote="root@$DEPLOY_HOST"
+          ssh "${opts[@]}" "$remote" 'mkdir -p -m 700 /root/buscatcher'
+          ssh "${opts[@]}" "$remote" 'docker load' < "$RUNNER_TEMP/release/image.tar.gz"
+          scp "${opts[@]}" docker-compose.prod.yml deploy.sh "$remote:/root/buscatcher/"
+          ssh "${opts[@]}" "$remote" "cd /root/buscatcher && BUSCATCHER_IMAGE=buscatcher:$REVISION sh ./deploy.sh"

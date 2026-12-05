@@ -1,0 +1,86 @@
+name: Verify
+on:
+  workflow_call:
+    inputs:
+      release_sha:
+        type: string
+        default: ''
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      IMAGE: buscatcher:${{ inputs.release_sha || github.sha }}
+      DOCKER_BUILD_RECORD_UPLOAD: 'false'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.release_sha || github.sha }}
+      - name: Check release script without touching production
+        run: python3 -m unittest discover -s tests -p '*_test.py'
+      - uses: docker/setup-buildx-action@v3
+      - name: Check Go code
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: docker/Dockerfile
+          target: checks
+          outputs: type=cacheonly
+          cache-from: type=gha,scope=checks-${{ runner.arch }}
+          cache-to: type=gha,scope=checks-${{ runner.arch }},mode=max,ignore-error=true
+      - name: Build tested application image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: docker/Dockerfile
+          target: app
+          load: true
+          tags: ${{ env.IMAGE }}
+          cache-from: type=gha,scope=image-${{ runner.arch }}
+          cache-to: type=gha,scope=image-${{ runner.arch }},mode=max,ignore-error=true
+      - name: Start actual Linux image
+        run: |
+          docker run -d --name buscatcher-smoke --memory=128m --cpus=0.5 --read-only \
+            --tmpfs /state:rw,uid=10001,gid=10001,mode=700 -p 127.0.0.1:4173:8080 \
+            -e PUBLIC_ORIGIN=http://localhost:4173 "$IMAGE"
+          curl --retry 10 --retry-all-errors --retry-max-time 60 --max-time 5 --fail --silent --show-error http://localhost:4173/health
+          curl --fail --silent http://localhost:4173/manifest.webmanifest | grep -q standalone
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('package-lock.json') }}
+      - run: npx playwright install --with-deps chromium --only-shell
+      - name: Check PWA against the built image
+        env:
+          E2E_BASE_URL: http://localhost:4173
+        run: npm run test:e2e
+      - name: Check idle resource budget
+        run: |
+          sleep 10
+          docker stats --no-stream --format 'Memory={{.MemUsage}} CPU={{.CPUPerc}}' buscatcher-smoke
+          memory=$(docker exec buscatcher-smoke cat /sys/fs/cgroup/memory.current)
+          test "$memory" -le 67108864
+          docker image inspect "$IMAGE" --format 'Image bytes={{.Size}}'
+      - name: Stop test container
+        if: always()
+        run: |
+          docker logs buscatcher-smoke || true
+          docker rm -f buscatcher-smoke || true
+      - name: Package tested image
+        if: inputs.release_sha != ''
+        run: docker save "$IMAGE" | gzip -1 > "$RUNNER_TEMP/image.tar.gz"
+      - uses: actions/upload-artifact@v4
+        if: inputs.release_sha != ''
+        with:
+          name: buscatcher-${{ inputs.release_sha }}
+          path: ${{ runner.temp }}/image.tar.gz
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
+          overwrite: true

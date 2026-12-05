@@ -2,12 +2,11 @@
 set -eu
 cd "$(dirname "$0")"
 [ -n "${BUSCATCHER_IMAGE:-}" ] || { echo 'Set BUSCATCHER_IMAGE to the reviewed SHA image'; exit 1; }
-case "$BUSCATCHER_IMAGE" in
-  quietjbs/sha256:buscatcher-sha-*|quietjbs/sha256@sha256:*) ;;
-  *) echo 'Refusing mutable/unrelated image'; exit 1 ;;
-esac
+printf '%s\n' "$BUSCATCHER_IMAGE" | grep -Eq '^buscatcher:[a-f0-9]{40}$' || { echo 'Refusing mutable/unrelated image'; exit 1; }
+docker image inspect "$BUSCATCHER_IMAGE" > /dev/null
+umask 077
 mkdir -p releases
-# Record actual production state before pulling; a repeat never overwrites rollback state.
+# Record actual production state before replacement; a repeat never overwrites rollback state.
 current=$(docker inspect -f '{{.Config.Image}}' buscatcher-app 2>/dev/null || true)
 if [ -n "$current" ] && [ "$current" != "$BUSCATCHER_IMAGE" ]; then
     if [ -f releases/pending ] && [ "$(cat releases/pending)" != "$BUSCATCHER_IMAGE" ]; then
@@ -21,8 +20,7 @@ if [ -n "$current" ] && [ "$current" != "$BUSCATCHER_IMAGE" ]; then
         printf '%s\n' "$BUSCATCHER_IMAGE" > releases/pending
     fi
 fi
-docker compose -f docker-compose.prod.yml pull app
-docker compose -f docker-compose.prod.yml up -d app
+docker compose -f docker-compose.prod.yml up -d --no-build --pull never app
 attempt=0
 until docker exec buscatcher-app wget -q -O /dev/null http://127.0.0.1:8080/health; do
     attempt=$((attempt + 1))

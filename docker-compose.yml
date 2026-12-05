@@ -1,38 +1,16 @@
 services:
-  backend:
+  app:
     build:
       context: .
       dockerfile: docker/Dockerfile
-      target: backend
-    container_name: buscatcher-api
-    restart: unless-stopped
+      target: app
+    ports: ['3001:8080']
     environment:
-      - PORT=3001
-      - DATA_DIR=/app/data
-      - ADMIN_TOKEN=${ADMIN_TOKEN:-buscatcher-admin}
-      - BUSMAPS_API_KEY=${BUSMAPS_API_KEY}
-    volumes:
-      - gtfs-data:/app/data
-    networks:
-      - buscatcher-network
-
-  frontend:
-    build:
-      context: .
-      dockerfile: docker/Dockerfile
-      target: frontend
-    container_name: buscatcher-nginx
-    restart: unless-stopped
-    ports:
-      - "3080:80"
-    depends_on:
-      - backend
-    networks:
-      - buscatcher-network
-
-networks:
-  buscatcher-network:
-    name: buscatcher-network
-
+      PUBLIC_ORIGIN: http://localhost:3001
+      VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
+      VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
+      VAPID_CONTACT: ${VAPID_CONTACT:-}
+    volumes: [app-data:/state]
+    mem_limit: 128m
 volumes:
-  gtfs-data:
+  app-data:

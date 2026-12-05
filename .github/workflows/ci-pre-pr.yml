@@ -1,15 +1,17 @@
-name: Pre PR Pipeline
-
-on: [workflow_dispatch, create]
-
+name: Create pull request
+on: [workflow_dispatch]
+permissions:
+  contents: read
+  pull-requests: write
 jobs:
-  create-pull-request:
+  create:
+    if: github.ref_name != 'main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-
-      - name: Create pull request
-        run: |
-          gh pr create -B main --title "Merge ${{ github.ref_name }} into main" --body 'Created by GitHub Action' || gh pr edit -B main --title "Merge ${{ github.ref_name }} into main" --body 'Created by GitHub Action'
+      - name: Create PR if absent
         env:
           GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          gh pr view "$BRANCH" --json url || gh pr create --base main --head "$BRANCH" --fill

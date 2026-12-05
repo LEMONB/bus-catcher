@@ -15,13 +15,19 @@ func (a *App) signal() {
 	}
 }
 func (a *App) observations(w http.ResponseWriter, r *http.Request, id int64) {
-	rows, err := a.DB.Query("SELECT body,status FROM observations WHERE user_id=? ORDER BY end_at DESC LIMIT 10", id)
+	rows, err := a.DB.Query("SELECT body,status FROM observations WHERE user_id=? ORDER BY CASE WHEN status IN ('active','sending') THEN 0 ELSE 1 END, end_at DESC LIMIT 20", id)
 	if err != nil {
 		http.Error(w, "Ошибка наблюдений", 500)
 		return
 	}
 	defer rows.Close()
-	out := []Observation{}
+	type dashboardWatch struct {
+		Observation
+		Candidates []Candidate `json:"candidates"`
+		FetchedAt  time.Time   `json:"fetchedAt"`
+		Stale      bool        `json:"stale"`
+	}
+	out := []dashboardWatch{}
 	for rows.Next() {
 		var raw, status string
 		if rows.Scan(&raw, &status) != nil {
@@ -36,7 +42,17 @@ func (a *App) observations(w http.ResponseWriter, r *http.Request, id int64) {
 		if status == "sending" {
 			o.Message = "Отправка началась; подтверждения доставки нет"
 		}
-		out = append(out, o)
+		view := dashboardWatch{Observation: o, Candidates: []Candidate{}, Stale: true}
+		if a.Cache != nil {
+			if b, ok := a.Cache.Peek(o.StopID); ok {
+				view.FetchedAt = b.FetchedAt
+				view.Stale = b.Stale || time.Since(b.FetchedAt) > time.Minute
+				if status == "active" {
+					view.Candidates = Candidates(o, b, time.Now())
+				}
+			}
+		}
+		out = append(out, view)
 	}
 	if rows.Err() != nil {
 		http.Error(w, "Ошибка наблюдений", 500)
@@ -52,6 +68,7 @@ func (a *App) createObservation(w http.ResponseWriter, r *http.Request, id int64
 		Start   time.Time `json:"start"`
 		End     time.Time `json:"end"`
 		Prepare int       `json:"prepare"`
+		Walk    *int      `json:"walk"`
 		Margin  int       `json:"margin"`
 	}
 	if decode(r, &input) != nil {
@@ -60,7 +77,7 @@ func (a *App) createObservation(w http.ResponseWriter, r *http.Request, id int64
 	}
 	now := time.Now()
 	_, stopOK := a.Provider.Stops[input.StopID]
-	if !stopOK || len(input.Routes) == 0 || len(input.Routes) > 20 || input.Prepare < 1 || input.Prepare > 60 || input.Margin < 0 || input.Margin > 30 || input.Start.After(input.Target) || input.Target.After(input.End) || !input.End.After(now) || input.End.Sub(input.Start) > 2*time.Hour || input.End.After(now.Add(48*time.Hour)) {
+	if !stopOK || len(input.Routes) == 0 || len(input.Routes) > 20 || input.Prepare < 0 || input.Prepare > 60 || (input.Walk == nil && input.Prepare < 1) || (input.Walk != nil && (*input.Walk < 1 || *input.Walk > 60)) || input.Margin < 0 || input.Margin > 30 || input.Start.After(input.Target) || input.Target.After(input.End) || !input.End.After(now) || input.End.Sub(input.Start) > 2*time.Hour || input.End.After(now.Add(48*time.Hour)) {
 		http.Error(w, "Проверьте остановку, маршруты и время (не более 48 часов вперёд)", 400)
 		return
 	}
@@ -68,9 +85,16 @@ func (a *App) createObservation(w http.ResponseWriter, r *http.Request, id int64
 	a.Cache.mu.Lock()
 	entry := a.Cache.entries[input.StopID]
 	valid := map[string]bool{}
+	numbers := []string{}
 	if entry != nil {
 		for _, route := range entry.board.Routes {
 			valid[route.ID+"/"+route.Direction] = true
+			for _, key := range input.Routes {
+				if key == route.ID+"/"+route.Direction {
+					numbers = append(numbers, route.Number)
+					break
+				}
+			}
 		}
 	}
 	a.Cache.mu.Unlock()
@@ -85,13 +109,19 @@ func (a *App) createObservation(w http.ResponseWriter, r *http.Request, id int64
 		http.Error(w, "Сначала подключите уведомления на устройстве", 409)
 		return
 	}
-	o := Observation{ID: randomID(), UserID: id, StopID: input.StopID, Routes: input.Routes, Target: input.Target, Start: input.Start, End: input.End, Prepare: input.Prepare, Margin: input.Margin, Status: "active", Next: input.Start.Add(-2 * time.Minute)}
+	o := Observation{ID: randomID(), UserID: id, StopID: input.StopID, Routes: input.Routes, Target: input.Target, Start: input.Start, End: input.End, Prepare: input.Prepare, Walk: input.Walk, Numbers: numbers, Margin: input.Margin, Status: "active", Next: input.Start.Add(-2 * time.Minute)}
+	o.Next = o.signalStart().Add(-2 * time.Minute)
 	if o.Next.Before(now) {
 		o.Next = now
 	}
 	raw, _ := json.Marshal(o)
-	if _, err := a.DB.Exec("INSERT INTO observations(id,user_id,body,status,next,end_at) VALUES(?,?,?,?,?,?)", o.ID, id, string(raw), o.Status, o.Next.Unix(), o.End.Unix()); err != nil {
-		http.Error(w, "У вас уже есть активное наблюдение либо сохранение недоступно", 409)
+	result, err := a.DB.Exec("INSERT INTO observations(id,user_id,body,status,next,end_at) SELECT ?,?,?,?,?,? WHERE (SELECT COUNT(*) FROM observations WHERE user_id=? AND status IN ('active','sending')) < 10", o.ID, id, string(raw), o.Status, o.Next.Unix(), o.End.Unix(), id)
+	if err != nil {
+		http.Error(w, "Не удалось сохранить наблюдение", 500)
+		return
+	}
+	if n, _ := result.RowsAffected(); n == 0 {
+		http.Error(w, "Можно включить до 10 отслеживаний. Отмените ненужное перед добавлением нового", 409)
 		return
 	}
 	a.signal()
@@ -133,7 +163,7 @@ func (a *App) process(ctx context.Context, o Observation, now time.Time) {
 	} else if c, ok := Choose(o, b, now); ok {
 		o.Next = NextCheck(now, c.Leave)
 		o.Message = fmt.Sprintf("Автобус %s: ожидаемый сигнал %s", c.Number, c.Leave.In(moscow).Format("15:04"))
-		if !c.Leave.After(now) && !now.Before(o.Start) {
+		if !c.Leave.After(now) && !now.Before(o.signalStart()) {
 			// Claim before sending: after a crash an uncertain send is never repeated.
 			result, e := a.DB.Exec("UPDATE observations SET status='sending' WHERE id=? AND status='active'", o.ID)
 			if e != nil {
@@ -147,6 +177,7 @@ func (a *App) process(ctx context.Context, o Observation, now time.Time) {
 			o.Message = "Не удалось подтвердить отправку. Проверьте табло вручную"
 			if a.Push != nil && a.send(ctx, o, c) {
 				o.Status = "sent"
+				o.Notified = &c
 				o.Message = "Уведомление передано push-сервису"
 			}
 			raw, _ := json.Marshal(o)

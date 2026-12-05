@@ -72,6 +72,14 @@ func TestObservationSendsOnceAndSurvivesRestart(t *testing.T) {
 	if state != "sent" || sends != 1 {
 		t.Fatalf("state=%s sends=%d", state, sends)
 	}
+	var stored string
+	if err := db.QueryRow("SELECT body FROM observations WHERE id=?", o.ID).Scan(&stored); err != nil {
+		t.Fatal(err)
+	}
+	var saved Observation
+	if json.Unmarshal([]byte(stored), &saved) != nil || saved.Notified == nil || saved.Notified.Number != "571" {
+		t.Fatal("sent forecast not retained for dashboard")
+	}
 	db.Close()
 	db, err = OpenDB(path)
 	if err != nil {

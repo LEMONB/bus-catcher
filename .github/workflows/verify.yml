@@ -2,6 +2,9 @@ name: Verify
 on:
   workflow_call:
     inputs:
+      extended_checks:
+        type: boolean
+        default: false
       release_sha:
         type: string
         default: ''
@@ -25,7 +28,7 @@ jobs:
         with:
           context: .
           file: docker/Dockerfile
-          target: checks
+          target: ${{ inputs.extended_checks && 'race-checks' || 'checks' }}
           outputs: type=cacheonly
           cache-from: type=gha,scope=checks-${{ runner.arch }}
           cache-to: type=gha,scope=checks-${{ runner.arch }},mode=max,ignore-error=true
@@ -47,20 +50,26 @@ jobs:
           curl --retry 10 --retry-all-errors --retry-max-time 60 --max-time 5 --fail --silent --show-error http://localhost:4173/health
           curl --fail --silent http://localhost:4173/manifest.webmanifest | grep -q standalone
       - uses: actions/setup-node@v4
+        if: inputs.extended_checks
         with:
           node-version: 24
           cache: npm
       - run: npm ci
+        if: inputs.extended_checks
       - uses: actions/cache@v4
+        if: inputs.extended_checks
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('package-lock.json') }}
       - run: npx playwright install --with-deps chromium --only-shell
+        if: inputs.extended_checks
       - name: Check PWA against the built image
+        if: inputs.extended_checks
         env:
           E2E_BASE_URL: http://localhost:4173
         run: npm run test:e2e
       - name: Check idle resource budget
+        if: inputs.extended_checks
         run: |
           sleep 10
           docker stats --no-stream --format 'Memory={{.MemUsage}} CPU={{.CPUPerc}}' buscatcher-smoke

@@ -3,6 +3,11 @@ on:
   push:
     branches-ignore: [main]
   workflow_dispatch:
+    inputs:
+      extended_checks:
+        description: Run race, browser PWA and resource checks
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
@@ -27,3 +32,5 @@ jobs:
       group: branch-verify-${{ github.ref }}
       cancel-in-progress: true
     uses: ./.github/workflows/verify.yml
+    with:
+      extended_checks: ${{ github.event_name == 'workflow_dispatch' && inputs.extended_checks || false }}

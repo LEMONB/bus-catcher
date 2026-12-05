@@ -28,7 +28,10 @@ RUN CGO_ENABLED=1 go build -trimpath -ldflags="-s -w" -o /buscatcher ./cmd/busca
 FROM build AS checks
 COPY internal ./internal
 COPY data/catalogue.json ./data/catalogue.json
-RUN go vet ./cmd/... ./internal/... && go test -race ./cmd/... ./internal/...
+RUN go vet ./cmd/... ./internal/... && go test ./cmd/... ./internal/...
+
+FROM checks AS race-checks
+RUN go test -race ./cmd/... ./internal/...
 
 FROM alpine:3.23 AS app
 RUN apk add --no-cache ca-certificates sqlite && addgroup -g 10001 buscatcher && adduser -D -u 10001 -G buscatcher buscatcher

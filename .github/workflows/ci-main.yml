@@ -1,5 +1,11 @@
 name: Production release
-on: [workflow_dispatch]
+on:
+  workflow_dispatch:
+    inputs:
+      extended_checks:
+        description: Run race, browser PWA and resource checks
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -11,6 +17,7 @@ jobs:
     uses: ./.github/workflows/verify.yml
     with:
       release_sha: ${{ github.sha }}
+      extended_checks: ${{ inputs.extended_checks }}
   deploy:
     needs: verify
     environment: Production

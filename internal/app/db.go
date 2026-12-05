@@ -17,7 +17,8 @@ func OpenDB(path string) (*sql.DB, error) {
  CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY,user_id INTEGER NOT NULL REFERENCES users(id),expires INTEGER NOT NULL);
  CREATE TABLE IF NOT EXISTS subscriptions(endpoint TEXT PRIMARY KEY,user_id INTEGER NOT NULL REFERENCES users(id),body TEXT NOT NULL);
  CREATE TABLE IF NOT EXISTS observations(id TEXT PRIMARY KEY,user_id INTEGER NOT NULL REFERENCES users(id),body TEXT NOT NULL,status TEXT NOT NULL,next INTEGER NOT NULL,end_at INTEGER NOT NULL);
- CREATE UNIQUE INDEX IF NOT EXISTS one_active ON observations(user_id) WHERE status='active';
+ DROP INDEX IF EXISTS one_active;
+ CREATE INDEX IF NOT EXISTS user_observations ON observations(user_id,status);
  CREATE INDEX IF NOT EXISTS due_observations ON observations(status,next);
  CREATE TABLE IF NOT EXISTS stop_mapping(id INTEGER PRIMARY KEY,uuid TEXT NOT NULL);
  CREATE TABLE IF NOT EXISTS route_cache(id TEXT PRIMARY KEY,body TEXT NOT NULL,saved INTEGER NOT NULL);

@@ -144,7 +144,7 @@ func (a *App) send(ctx context.Context, o Observation, c Candidate) bool {
 	if err != nil {
 		return false
 	}
-	payload, _ := json.Marshal(map[string]string{"title": "Пора выходить", "body": "Автобус " + c.Number + " скоро на остановке. Пора собираться!", "tag": "observation-" + o.ID, "observationId": o.ID})
+	payload, _ := json.Marshal(map[string]string{"title": "Пора собираться", "body": "Автобус " + c.Number + " скоро на остановке. Пора собираться!", "tag": "observation-" + o.ID, "observationId": o.ID})
 	accepted := false
 	for _, s := range subs {
 		if !validEndpoint(s.Endpoint) {

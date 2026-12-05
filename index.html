@@ -40,76 +40,126 @@
                 </form>
             </section>
             <div id="app" hidden>
-                <section class="card">
-                    <h2>Откуда едем?</h2>
-                    <label
-                        >Название остановки<input
-                            id="search"
-                            type="search"
-                            placeholder="Например, Алтуфьевское шоссе"
-                            autocomplete="off"
-                    /></label>
-                    <div id="results" class="results"></div>
-                    <button id="map-toggle" aria-expanded="false">Выбрать на карте</button>
-                    <div id="map" hidden aria-label="Карта остановок"></div>
-                    <p id="catalogue-note" class="small muted"></p>
-                </section>
-                <section id="board-card" class="card" hidden>
-                    <div class="row">
-                        <h2 id="stop-name"></h2>
-                        <button id="refresh" aria-label="Обновить прогноз">Обновить</button>
+                <div id="dashboard">
+                    <div class="section-heading">
+                        <h2>Мои поездки</h2>
+                        <button id="new-trip">Добавить поездку</button>
                     </div>
-                    <p id="stop-direction" class="muted"></p>
-                    <p id="freshness" class="small muted"></p>
-                    <fieldset>
-                        <legend>Какие маршруты подходят?</legend>
-                        <div id="routes"></div>
-                    </fieldset>
-                </section>
-                <section id="watch-card" class="card" hidden>
-                    <h2>Когда хотите выйти?</h2>
-                    <form id="watch-form">
-                        <div class="columns">
-                            <label>Дата (Москва)<input id="date" type="date" required /></label
-                            ><label>Время<input id="time" type="time" value="09:00" required /></label>
+                    <section id="next-trip" class="card hero" aria-label="Ближайшая поездка"></section>
+                    <section id="alternatives-card" class="card" hidden>
+                        <h2>Другие варианты</h2>
+                        <div id="alternatives"></div>
+                    </section>
+                    <section id="observation-card" class="card" hidden>
+                        <div class="section-heading">
+                            <h2>Расписание поездок</h2>
+                            <button id="watch-refresh">Проверить состояние</button>
                         </div>
-                        <div class="columns">
-                            <label
-                                >Можно раньше, мин<input
-                                    id="before"
-                                    type="number"
-                                    min="0"
-                                    max="60"
-                                    value="10"
-                                    required /></label
-                            ><label
-                                >Можно позже, мин<input id="after" type="number" min="0" max="60" value="10" required
-                            /></label>
+                        <div id="observations"></div>
+                    </section>
+                    <section id="suggestion-card" class="card" hidden>
+                        <h2>Повторить поездку</h2>
+                        <p id="suggestion-text" class="muted"></p>
+                        <button id="repeat-trip">Выбрать дату и время</button>
+                    </section>
+                </div>
+                <div id="planner" hidden>
+                    <button id="back-dashboard" class="back-button">← Мои поездки</button>
+                    <section class="card">
+                        <h2>Откуда едем?</h2>
+                        <label
+                            >Название остановки<input
+                                id="search"
+                                type="search"
+                                placeholder="Например, Алтуфьевское шоссе"
+                                autocomplete="off"
+                        /></label>
+                        <div id="results" class="results"></div>
+                        <button id="map-toggle" aria-expanded="false">Выбрать на карте</button>
+                        <div id="map" hidden aria-label="Карта остановок"></div>
+                        <p id="catalogue-note" class="small muted"></p>
+                    </section>
+                    <section id="board-card" class="card" hidden>
+                        <div class="row">
+                            <h2 id="stop-name"></h2>
+                            <button id="refresh" aria-label="Обновить прогноз">Обновить</button>
                         </div>
-                        <div class="columns">
-                            <label
-                                >Сборы и дорога, мин<input
-                                    id="prepare"
-                                    type="number"
-                                    min="1"
-                                    max="60"
-                                    value="5"
-                                    required /></label
-                            ><label
-                                >Запас, мин<input id="margin" type="number" min="0" max="30" value="3" required
-                            /></label>
-                        </div>
-                        <p class="small muted">
-                            Одно наблюдение на выбранную дату. Наблюдение начнётся незадолго до окна выхода.
-                        </p>
-                        <button class="primary" type="submit">Напомнить, когда выходить</button>
-                    </form>
-                </section>
-                <section id="observation-card" class="card" hidden>
-                    <h2>Ваше наблюдение</h2>
-                    <div id="observations"></div>
-                    <button id="watch-refresh">Проверить состояние</button>
-                </section>
+                        <p id="stop-direction" class="muted"></p>
+                        <p id="freshness" class="small muted"></p>
+                        <fieldset>
+                            <legend>Какие маршруты подходят?</legend>
+                            <div id="routes"></div>
+                        </fieldset>
+                    </section>
+                    <section id="watch-card" class="card" hidden>
+                        <h2>Когда хотите выйти?</h2>
+                        <form id="watch-form">
+                            <div class="columns date-columns">
+                                <label>Дата (Москва)<input id="date" type="date" required /></label
+                                ><label>Время<input id="time" type="time" value="09:00" required /></label>
+                            </div>
+                            <div class="columns">
+                                <label
+                                    >Можно раньше, мин<input
+                                        id="before"
+                                        type="number"
+                                        inputmode="numeric"
+                                        min="0"
+                                        max="60"
+                                        value="10"
+                                        required /></label
+                                ><label
+                                    >Можно позже, мин<input
+                                        id="after"
+                                        type="number"
+                                        inputmode="numeric"
+                                        min="0"
+                                        max="60"
+                                        value="10"
+                                        required
+                                /></label>
+                            </div>
+                            <div class="columns">
+                                <label
+                                    >Сборы, мин<input
+                                        id="prepare"
+                                        type="number"
+                                        inputmode="numeric"
+                                        min="0"
+                                        max="60"
+                                        value="2"
+                                        required /></label
+                                ><label
+                                    >До остановки, мин<input
+                                        id="walk"
+                                        type="number"
+                                        inputmode="numeric"
+                                        min="1"
+                                        max="60"
+                                        value="3"
+                                        required
+                                /></label>
+                            </div>
+                            <div class="columns">
+                                <label
+                                    >Запас, мин<input
+                                        id="margin"
+                                        type="number"
+                                        inputmode="numeric"
+                                        min="0"
+                                        max="30"
+                                        value="3"
+                                        required
+                                /></label>
+                            </div>
+                            <p class="small muted">
+                                Поездка на выбранную дату. Уведомление придёт заранее, с учётом времени на сборы. Время
+                                указано по Москве.
+                            </p>
+                            <button class="primary" type="submit">Напомнить, когда выходить</button>
+                        </form>
+                    </section>
+                </div>
             </div>
             <noscript>Для работы приложения включите JavaScript.</noscript>
         </main>

@@ -3,6 +3,7 @@ package app
 import (
 	"context"
 	"errors"
+	"sort"
 	"sync"
 	"time"
 )
@@ -101,31 +102,55 @@ func (c *BoardCache) Get(ctx context.Context, id int, maxAge time.Duration) (Boa
 	return b, nil
 }
 
-type Observation struct {
-	ID      string    `json:"id"`
-	UserID  int64     `json:"-"`
-	StopID  int       `json:"stopId"`
-	Routes  []string  `json:"routes"`
-	Target  time.Time `json:"target"`
-	Start   time.Time `json:"start"`
-	End     time.Time `json:"end"`
-	Prepare int       `json:"prepare"`
-	Margin  int       `json:"margin"`
-	Status  string    `json:"status"`
-	Next    time.Time `json:"nextCheckAt"`
-	Message string    `json:"message"`
-}
-type Candidate struct {
-	Leave   time.Time
-	Arrival time.Time
-	Number  string
+// Peek never waits for upstream work or initiates a request.
+func (c *BoardCache) Peek(id int) (Board, bool) {
+	if !c.mu.TryLock() {
+		return Board{}, false
+	}
+	defer c.mu.Unlock()
+	e := c.entries[id]
+	if e == nil {
+		return Board{}, false
+	}
+	return e.board, true
 }
 
-func Choose(o Observation, b Board, now time.Time) (Candidate, bool) {
-	var best Candidate
-	found := false
-	if b.Stale || now.Sub(b.FetchedAt) > time.Minute {
-		return best, false
+type Observation struct {
+	Notified *Candidate `json:"notified,omitempty"`
+	ID       string     `json:"id"`
+	UserID   int64      `json:"-"`
+	StopID   int        `json:"stopId"`
+	Routes   []string   `json:"routes"`
+	Target   time.Time  `json:"target"`
+	Start    time.Time  `json:"start"`
+	End      time.Time  `json:"end"`
+	Prepare  int        `json:"prepare"`
+	Walk     *int       `json:"walk,omitempty"`
+	Numbers  []string   `json:"numbers,omitempty"`
+	Margin   int        `json:"margin"`
+	Status   string     `json:"status"`
+	Next     time.Time  `json:"nextCheckAt"`
+	Message  string     `json:"message"`
+}
+type Candidate struct {
+	Leave       time.Time `json:"prepareAt"`
+	Departure   time.Time `json:"departure,omitempty"`
+	Arrival     time.Time `json:"arrival"`
+	Number      string    `json:"number"`
+	Destination string    `json:"destination"`
+}
+
+// Old observations used one combined preparation/walk duration and keep that timing.
+func (o Observation) signalStart() time.Time {
+	if o.Walk != nil {
+		return o.Start.Add(-time.Duration(o.Prepare) * time.Minute)
+	}
+	return o.Start
+}
+func Candidates(o Observation, b Board, now time.Time) []Candidate {
+	out := []Candidate{}
+	if b.Stale || b.FetchedAt.IsZero() || now.Sub(b.FetchedAt) > time.Minute {
+		return out
 	}
 	selected := make(map[string]bool, len(o.Routes))
 	for _, r := range o.Routes {
@@ -136,17 +161,42 @@ func Choose(o Observation, b Board, now time.Time) (Candidate, bool) {
 			continue
 		}
 		for _, f := range r.Forecasts {
-			leave := f.Arrival.Add(-time.Duration(o.Prepare+o.Margin) * time.Minute)
-			if !f.Telemetry || leave.Before(o.Start) || leave.After(o.End) || f.Arrival.Before(now.Add(time.Duration(o.Prepare)*time.Minute)) {
+			lead := o.Prepare
+			if o.Walk != nil {
+				lead += *o.Walk
+			}
+			signal := f.Arrival.Add(-time.Duration(lead+o.Margin) * time.Minute)
+			windowTime := signal
+			departure := time.Time{}
+			if o.Walk != nil {
+				departure = signal.Add(time.Duration(o.Prepare) * time.Minute)
+				windowTime = departure
+			}
+			if !f.Telemetry || windowTime.Before(o.Start) || windowTime.After(o.End) || f.Arrival.Before(now.Add(time.Duration(lead)*time.Minute)) {
 				continue
 			}
-			if !found || absDuration(leave.Sub(o.Target)) < absDuration(best.Leave.Sub(o.Target)) || (absDuration(leave.Sub(o.Target)) == absDuration(best.Leave.Sub(o.Target)) && leave.Before(best.Leave)) {
-				best = Candidate{leave, f.Arrival, r.Number}
-				found = true
-			}
+			out = append(out, Candidate{Leave: signal, Departure: departure, Arrival: f.Arrival, Number: r.Number, Destination: r.Destination})
 		}
 	}
-	return best, found
+	sort.SliceStable(out, func(i, j int) bool {
+		a, b := out[i].Leave, out[j].Leave
+		if o.Walk != nil {
+			a, b = out[i].Departure, out[j].Departure
+		}
+		da, db := absDuration(a.Sub(o.Target)), absDuration(b.Sub(o.Target))
+		if da == db {
+			return a.Before(b)
+		}
+		return da < db
+	})
+	return out
+}
+func Choose(o Observation, b Board, now time.Time) (Candidate, bool) {
+	choices := Candidates(o, b, now)
+	if len(choices) == 0 {
+		return Candidate{}, false
+	}
+	return choices[0], true
 }
 func absDuration(v time.Duration) time.Duration {
 	if v < 0 {

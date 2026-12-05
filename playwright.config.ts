@@ -6,7 +6,7 @@ export default defineConfig({
     use: {
         baseURL: process.env.E2E_BASE_URL || 'http://localhost:4173',
         ...devices['iPhone 13'],
-        defaultBrowserType: 'chromium',
+        defaultBrowserType: process.env.E2E_BROWSER === 'webkit' ? 'webkit' : 'chromium',
         trace: 'retain-on-failure',
     },
     webServer: process.env.E2E_BASE_URL

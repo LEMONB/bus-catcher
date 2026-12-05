@@ -25,6 +25,7 @@ type Board = {
     nextAllowed: string;
     stale: boolean;
 };
+type Candidate = { number: string; destination: string; arrival: string; departure: string; prepareAt: string };
 type Watch = {
     id: string;
     stopId: number;
@@ -33,10 +34,21 @@ type Watch = {
     nextCheckAt: string;
     target: string;
     routes: string[];
+    numbers?: string[];
+    prepare: number;
+    walk?: number;
+    margin: number;
+    start: string;
+    end: string;
+    candidates?: Candidate[];
+    notified?: Candidate;
+    fetchedAt?: string;
+    stale?: boolean;
 };
 const el = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const input = (id: string) => el<HTMLInputElement>(id);
 let username = '';
+let watches: Watch[] = [];
 let stops: Stop[] = [];
 let selected: Stop | undefined;
 let board: Board | undefined;
@@ -90,6 +102,7 @@ async function action(work: () => Promise<void>) {
         buttons.forEach((b) => {
             b.disabled = false;
         });
+        renderDashboard();
     }
 }
 function showLogin() {
@@ -100,6 +113,9 @@ function showLogin() {
 function clearAccount() {
     clearTimeout(watchTimer);
     username = '';
+    watches = [];
+    el('next-trip').replaceChildren();
+    el('alternatives').replaceChildren();
     selected = undefined;
     board = undefined;
     checked.clear();
@@ -121,7 +137,7 @@ function preferences() {
 }
 function savePreferences() {
     const values: Record<string, string> = {};
-    for (const id of ['time', 'before', 'after', 'prepare', 'margin']) values[id] = input(id).value;
+    for (const id of ['time', 'before', 'after', 'prepare', 'walk', 'margin']) values[id] = input(id).value;
     localStorage.setItem(
         `buscatcher:${username}`,
         JSON.stringify({ stopId: selected?.id, routes: [...checked], values })
@@ -188,7 +204,12 @@ async function signedIn(name: string) {
     stops = catalogue.stops;
     el('catalogue-note').textContent = `Каталог: ${catalogue.source}`;
     const prefs = preferences();
-    for (const id of ['time', 'before', 'after', 'prepare', 'margin'])
+    if (prefs.values && prefs.values.walk === undefined && prefs.values.prepare) {
+        const total = Number(prefs.values.prepare);
+        prefs.values.walk = String(Math.min(3, total));
+        prefs.values.prepare = String(Math.max(0, total - Number(prefs.values.walk)));
+    }
+    for (const id of ['time', 'before', 'after', 'prepare', 'walk', 'margin'])
         if (prefs.values?.[id]) input(id).value = prefs.values[id];
     const day = new Intl.DateTimeFormat('sv-SE', {
         timeZone: 'Europe/Moscow',
@@ -200,12 +221,8 @@ async function signedIn(name: string) {
         }).format(new Date(Date.now() + 86_400_000));
     }
     renderSearch();
-    const fromPush = new URLSearchParams(location.search).has('observation');
+    showDashboard();
     await loadWatches();
-    if (!fromPush && prefs.stopId) {
-        const stop = stops.find((s) => s.id === prefs.stopId);
-        if (stop) await chooseStop(stop, new Set(prefs.routes || []));
-    }
     await pushStatus();
 }
 function renderSearch() {
@@ -320,11 +337,15 @@ function renderRoutes() {
 }
 // Only text changes; never contacts our API or the transport provider.
 setInterval(() => {
-    if (!document.hidden) renderFreshness();
+    if (!document.hidden) {
+        renderFreshness();
+        renderDashboard();
+    }
 }, 30_000);
 document.addEventListener('visibilitychange', () => {
     if (!document.hidden) {
         renderFreshness();
+        renderDashboard();
         if (username) void loadWatches().catch(() => {});
     }
 });
@@ -399,41 +420,215 @@ el('watch-form').addEventListener('submit', (e) => {
             routes: [...checked],
             ...window,
             prepare: Number(input('prepare').value),
+            walk: Number(input('walk').value),
             margin: Number(input('margin').value),
         });
         savePreferences();
         await loadWatches();
-        status('Наблюдение включено. Приложение можно закрыть.');
+        showDashboard();
+        status('Отслеживание включено. Приложение можно закрыть.');
     });
 });
 el('watch-refresh').addEventListener('click', () => void action(loadWatches));
+function showDashboard() {
+    el('dashboard').hidden = false;
+    el('planner').hidden = true;
+    if (location.hash === '#plan') history.replaceState(null, '', location.pathname + location.search);
+    renderDashboard();
+}
+async function openPlanner(repeat = false) {
+    el('dashboard').hidden = true;
+    el('planner').hidden = false;
+    history.pushState({ planner: true }, '', '#plan');
+    if (repeat) {
+        const prefs = preferences();
+        const stop = stops.find((s) => s.id === prefs.stopId);
+        if (stop) await chooseStop(stop, new Set(prefs.routes || []));
+    }
+    window.scrollTo({ top: 0 });
+    input('search').focus({ preventScroll: true });
+}
+el('new-trip').addEventListener('click', () => void action(() => openPlanner()));
+el('repeat-trip').addEventListener('click', () => void action(() => openPlanner(true)));
+el('back-dashboard').addEventListener('click', () => {
+    showDashboard();
+    window.scrollTo({ top: 0 });
+});
+window.addEventListener('popstate', () => {
+    el('dashboard').hidden = location.hash === '#plan';
+    el('planner').hidden = location.hash !== '#plan';
+});
+function textNode(tag: string, text: string, className = '') {
+    const node = document.createElement(tag);
+    node.textContent = text;
+    node.className = className;
+    return node;
+}
+function clock(value: string) {
+    return new Date(value).toLocaleTimeString('ru', { timeZone: 'Europe/Moscow', hour: '2-digit', minute: '2-digit' });
+}
+function tripDate(value: string) {
+    return new Date(value).toLocaleString('ru', {
+        timeZone: 'Europe/Moscow',
+        day: 'numeric',
+        month: 'short',
+        hour: '2-digit',
+        minute: '2-digit',
+    });
+}
+function usableCandidates(watch: Watch) {
+    if (watch.status === 'sent')
+        return watch.notified && Date.parse(watch.notified.arrival) > Date.now() ? [watch.notified] : [];
+    if (watch.stale || !watch.fetchedAt || Date.now() - Date.parse(watch.fetchedAt) > 60_000) return [];
+    return (watch.candidates || []).filter(
+        (c) => Date.parse(c.arrival) >= Date.now() + (watch.prepare + (watch.walk || 0)) * 60_000
+    );
+}
+function renderDashboard() {
+    if (!username) return;
+    const active = watches
+        .filter(
+            (w) =>
+                w.status === 'active' ||
+                (w.status === 'sent' && w.notified && Date.parse(w.notified.arrival) > Date.now())
+        )
+        .sort((a, b) => Date.parse(a.target) - Date.parse(b.target));
+    const watch = active[0];
+    const hero = el('next-trip');
+    const alternatives = el('alternatives');
+    hero.replaceChildren();
+    alternatives.replaceChildren();
+    el('alternatives-card').hidden = true;
+    if (!watch) {
+        hero.append(
+            textNode('h2', 'Пока нет предстоящих поездок'),
+            textNode('p', 'Выберите остановку, маршруты и время выхода. Напомним, когда пора собираться.', 'muted')
+        );
+    } else {
+        const stopName = stops.find((s) => s.id === watch.stopId)?.name || 'Остановка';
+        hero.append(
+            textNode('p', 'БЛИЖАЙШАЯ ПОЕЗДКА', 'eyebrow'),
+            textNode('h2', stopName),
+            textNode('p', `${tripDate(watch.target)} · Москва`, 'muted')
+        );
+        const choices = usableCandidates(watch);
+        const best = choices[0];
+        if (best) {
+            hero.append(
+                textNode('p', `Автобус ${best.number}`, 'bus-number'),
+                textNode('p', best.destination, 'muted')
+            );
+            const departure = watch.walk === undefined ? best.prepareAt : best.departure;
+            hero.append(
+                textNode('p', watch.walk === undefined ? 'Начать собираться' : 'Выходить', 'small'),
+                textNode('p', clock(departure), 'departure-time')
+            );
+            hero.append(
+                textNode(
+                    'p',
+                    `Сборы с ${clock(best.prepareAt)} · автобус в ${clock(best.arrival)} (${arrivalLabel(best.arrival)})`,
+                    'small'
+                )
+            );
+            hero.append(
+                textNode(
+                    'p',
+                    watch.status === 'sent'
+                        ? 'Прогноз из отправленного уведомления · больше не обновляется'
+                        : 'По телеметрии · отсчёт по сохранённому прогнозу',
+                    'small muted'
+                )
+            );
+            for (const c of choices.slice(1, 4)) {
+                const row = textNode('div', '', 'alternative');
+                const time = watch.walk === undefined ? c.prepareAt : c.departure;
+                const delta = Math.round((Date.parse(time) - Date.parse(watch.target)) / 60000);
+                row.append(
+                    textNode('strong', `${c.number} · ${clock(time)}`),
+                    textNode('p', `${c.destination} · автобус в ${clock(c.arrival)}`, 'small muted'),
+                    textNode(
+                        'p',
+                        delta
+                            ? `${Math.abs(delta)} мин ${delta > 0 ? 'позже' : 'раньше'} желаемого`
+                            : 'В желаемое время',
+                        'small'
+                    )
+                );
+                alternatives.append(row);
+            }
+            el('alternatives-card').hidden = alternatives.childElementCount === 0;
+        } else {
+            const future = Date.parse(watch.start) - watch.prepare * 60000 > Date.now();
+            const old =
+                watch.fetchedAt &&
+                !watch.fetchedAt.startsWith('0001') &&
+                Date.now() - Date.parse(watch.fetchedAt) > 60000;
+            hero.append(
+                textNode(
+                    'p',
+                    future ? 'Прогноз появится ближе к поездке' : old ? 'Прогноз устарел' : 'Ждём подходящий автобус',
+                    'empty-title'
+                )
+            );
+            hero.append(
+                textNode(
+                    'p',
+                    future
+                        ? 'Отслеживание включено. Заранее запрашивать транспортный источник не будем.'
+                        : 'Свежее время выхода пока неизвестно. Отслеживание продолжает работать.',
+                    'muted small'
+                )
+            );
+        }
+        if (watch.fetchedAt && !watch.fetchedAt.startsWith('0001'))
+            hero.append(textNode('p', `Данные на ${clock(watch.fetchedAt)}`, 'small muted'));
+        const refresh = textNode('button', 'Обновить прогноз поездки') as HTMLButtonElement;
+        refresh.disabled = busy;
+        refresh.addEventListener(
+            'click',
+            () =>
+                void action(async () => {
+                    await api(`board/${watch.stopId}/refresh`, 'POST');
+                    await loadWatches();
+                })
+        );
+        if (watch.status === 'active') hero.append(refresh);
+    }
+    const prefs = preferences();
+    const lastStop = stops.find((s) => s.id === prefs.stopId);
+    el('suggestion-card').hidden = !lastStop;
+    if (lastStop) el('suggestion-text').textContent = `${lastStop.name} · последние выбранные маршруты`;
+}
 async function loadWatches() {
     clearTimeout(watchTimer);
-    const watches = await api<Watch[]>('observations');
+    watches = await api<Watch[]>('observations');
     const fragment = document.createDocumentFragment();
     const names: Record<string, string> = {
-        active: 'Наблюдаем',
-        sent: 'Отправлено',
+        active: 'Включено',
+        sent: 'Уведомление отправлено',
         failed: 'Ошибка отправки',
-        sending: 'Отправка началась',
-        expired: 'Окно завершено',
+        sending: 'Отправляем уведомление',
+        expired: 'Завершено',
         cancelled: 'Отменено',
     };
+    watches.sort(
+        (a, b) =>
+            Number(b.status === 'active') - Number(a.status === 'active') || Date.parse(a.target) - Date.parse(b.target)
+    );
     for (const watch of watches) {
-        const row = document.createElement('div');
-        row.className = 'watch';
+        const row = textNode('div', '', 'watch');
         row.id = `watch-${watch.id}`;
-        const title = document.createElement('strong');
-        title.textContent = `${names[watch.status] || watch.status} · ${stops.find((s) => s.id === watch.stopId)?.name || 'Остановка'}`;
-        const p = document.createElement('p');
-        p.className = 'small muted';
-        p.textContent =
-            watch.message ||
-            `Выход ${new Date(watch.target).toLocaleString('ru', { timeZone: 'Europe/Moscow' })} (Москва)`;
-        row.append(title, p);
+        row.append(
+            textNode('p', tripDate(watch.target), 'trip-date'),
+            textNode('strong', stops.find((s) => s.id === watch.stopId)?.name || 'Остановка')
+        );
+        if (watch.numbers?.length) row.append(textNode('p', `Маршруты: ${watch.numbers.join(', ')}`, 'small'));
+        row.append(textNode('p', names[watch.status] || watch.status, 'small watch-status'));
+        if (watch.message) row.append(textNode('p', watch.message, 'small muted'));
+        if (watch.walk === undefined)
+            row.append(textNode('p', 'Время старой поездки включает сборы и дорогу.', 'small muted'));
         if (watch.status === 'active') {
-            const cancel = document.createElement('button');
-            cancel.textContent = 'Отменить';
+            const cancel = textNode('button', 'Отменить отслеживание');
             cancel.addEventListener(
                 'click',
                 () =>
@@ -448,16 +643,18 @@ async function loadWatches() {
     }
     el('observations').replaceChildren(fragment);
     el('observation-card').hidden = !watches.length;
-    const active = watches.find((w) => w.status === 'active');
-    if (active && !document.hidden)
+    renderDashboard();
+    const next = Math.min(...watches.filter((w) => w.status === 'active').map((w) => Date.parse(w.nextCheckAt)));
+    if (Number.isFinite(next) && !document.hidden)
         watchTimer = setTimeout(
             () => {
                 void loadWatches().catch(() => {});
             },
-            Math.max(60_000, Date.parse(active.nextCheckAt) - Date.now() + 2000)
+            Math.min(2147483647, Math.max(60_000, next - Date.now() + 2000))
         );
     const focus = new URLSearchParams(location.search).get('observation');
     if (focus) {
+        showDashboard();
         document.getElementById(`watch-${focus}`)?.scrollIntoView({ block: 'center' });
         history.replaceState(null, '', '/');
     }

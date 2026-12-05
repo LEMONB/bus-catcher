@@ -1,0 +1,28 @@
+{
+  "internal_id": "23158",
+  "name": "Алтуфьевское шоссе, 38",
+  "routePath": [
+    {
+      "id": "b63d1017-5120-4775-a131-e4efc01f8835",
+      "number": "571",
+      "lastStopName": "Отрадная улица",
+      "externalForecast": [
+        {
+          "time": 510,
+          "byTelemetry": 1,
+          "routePathId": "608997fa-429c-485f-8326-a08f9581651a"
+        },
+        {
+          "time": 1727,
+          "byTelemetry": 1,
+          "routePathId": "608997fa-429c-485f-8326-a08f9581651a"
+        },
+        {
+          "time": 2026,
+          "byTelemetry": 0,
+          "routePathId": "608997fa-429c-485f-8326-a08f9581651a"
+        }
+      ]
+    }
+  ]
+}

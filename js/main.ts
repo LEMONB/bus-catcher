@@ -344,7 +344,7 @@ el('map-toggle').addEventListener(
                     .map(container, { preferCanvas: true })
                     .setView(selected ? [selected.lat, selected.lon] : [55.87081, 37.584644], 15);
                 leaflet
-                    .tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    .tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
                         attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
                         maxZoom: 19,
                     })

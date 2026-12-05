@@ -74,6 +74,9 @@ func TestStaticShellAndNoAPIFallback(t *testing.T) {
 		if w.Code != tc.status {
 			t.Errorf("%s: %d", tc.path, w.Code)
 		}
+		if got := w.Header().Get("Referrer-Policy"); got != "strict-origin-when-cross-origin" {
+			t.Errorf("%s: tile requests need the site origin as Referer, got policy %q", tc.path, got)
+		}
 	}
 }
 

@@ -43,6 +43,15 @@ async function mockAPI(page: Page) {
     });
     return calls;
 }
+test('map tiles use the canonical OSM host and send only the site origin', async ({ page }) => {
+    await mockAPI(page);
+    await page.route('https://tile.openstreetmap.org/**', (route) => route.abort());
+    await page.goto('/?private=value');
+    const tileRequest = page.waitForRequest('https://tile.openstreetmap.org/**');
+    await page.locator('#map-toggle').click();
+    const request = await tileRequest;
+    expect(await request.headerValue('referer')).toBe(`${new URL(page.url()).origin}/`);
+});
 test('mobile PWA shell installs, caches no personal API, and opens offline', async ({ page, context }) => {
     await mockAPI(page);
     await page.goto('/');
